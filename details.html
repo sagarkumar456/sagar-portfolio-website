@@ -8,12 +8,22 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body style="padding: 20px;">
+<body class="doc-body">
+    <div class="bg-canvas" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
+    <header class="doc-topbar">
+        <div class="container doc-topbar-inner">
+            <a href="index.html" class="btn btn-secondary btn-sm">← Back to Portfolio</a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="automation.html" class="btn btn-ghost btn-sm">Automation Guide</a>
+                <a href="llm-testing.html" class="btn btn-ghost btn-sm">CI/CD &amp; LLM</a>
+            </div>
+        </div>
+    </header>
 
-    <div class="glass-card" style="max-width: 1000px; margin: auto; padding: 40px; color: #fff;">
+    <div class="container">
+    <div class="glass-card doc-card">
 
         <h1 style="color: var(--primary); margin-bottom: 30px;">
             Complete Manual Testing Handbook
@@ -345,35 +355,13 @@ Severity:
         </p>
 
         <br><br>
-        <a href="index.html" class="neon-btn">
-            ← Back to Portfolio
-        </a>
-        <a href="manual-testing-3d.html" class="neon-btn">
-            Next button->
-
-        </a>
-       
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px;">
+            <a href="index.html" class="btn btn-secondary">← Back to Portfolio</a>
+            <a href="manual-testing-3d.html" class="btn btn-primary">Launch 3D Manual QA Lab →</a>
+        </div>
 
     </div>
-
-    <script>
-        const dot = document.querySelector('.cursor-dot');
-        const outline = document.querySelector('.cursor-outline');
-
-        window.addEventListener('mousemove', (e) => {
-
-            const mouseX = e.clientX;
-            const mouseY = e.clientY;
-
-            if (dot)
-                dot.style.transform =
-                    `translate(${mouseX}px, ${mouseY}px)`;
-
-            if (outline)
-                outline.style.transform =
-                    `translate(${mouseX}px, ${mouseY}px)`;
-        });
-    </script>
+    </div>
 
 </body>
 

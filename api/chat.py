@@ -80,8 +80,8 @@ def handle_chat(path):
         )
         return jsonify({"reply": completion.choices[0].message.content}), 200
         
-    except Exception as e:
-        return jsonify({"reply": f"API Error: {str(e)}"}), 200
+    except Exception:
+        return jsonify({"reply": "Sorry, I am temporarily unable to respond. Please try again shortly or email skdas1641999@gmail.com."}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)

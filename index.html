@@ -4,411 +4,695 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sagar Kumar | QA Automation Architect</title>
+    <meta name="description" content="Portfolio of Sagar Kumar — Software Testing & QA Automation Engineer with 3+ years experience in Playwright, Python, API Testing, SQL, BDD, and CI/CD.">
+    <title>Sagar Kumar | QA Automation Engineer</title>
+    <link rel="icon" type="image/png" href="video/logo/S.K. Automation.png">
     <link rel="stylesheet" href="style.css">
 </head>
 
-
-<!-- register form -->
-
 <body>
-    <!-- 
-    <a href="index.html" class="logo-container hover-target">
-        <img src="video/logo/S.K. Automation.png" alt="Sagar Kumar QA Logo" class="logo-img">
-    </a> -->
-    <a href="index.html" class="logo-container hover-target">
-        <img src="video/logo/S.K. Automation.png" alt="Globe Logo" class="logo-img rotate-globe">
-    </a>
-    <div class="auth-container"
-        style="position: fixed; top: 30px; right: 40px; z-index: 999999; display: flex; gap: 15px; pointer-events: auto;">
-        <button id="nav-login-btn" class="neon-btn hover-target"
-            style="padding: 8px 15px; font-size: 0.85rem; position: relative; z-index: 999999; cursor: pointer;">Login</button>
-        <button id="nav-register-btn" class="neon-btn hover-target"
-            style="padding: 8px 15px; font-size: 0.85rem; background: rgba(0, 243, 255, 0.1); position: relative; z-index: 999999; cursor: pointer;">Register</button>
-    </div>
+    <!-- Ambient Backdrop -->
+    <div class="bg-canvas" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <div id="auth-modal" class="auth-modal" style="z-index: 9999999;">
-        <div class="glass-card auth-box">
-            <span id="close-auth" class="close-btn hover-target">&times;</span>
-            <h2 id="auth-title" style="color: var(--neon-cyan); margin-bottom: 20px;">Login</h2>
-
-            <form id="auth-form">
-                <input type="email" id="auth-email" placeholder="Email Address" required
-                    class="auth-input hover-target">
-                <input type="password" id="auth-password" placeholder="Password" required
-                    class="auth-input hover-target">
-                <button type="submit" id="auth-submit-btn" class="neon-btn"
-                    style="width: 100%; margin-top: 10px;">Submit</button>
-            </form>
-
-            <div
-                style="margin: 20px 0 15px; border-top: 1px solid rgba(255,255,255,0.1); position: relative; text-align: center;">
-                <span
-                    style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #141414; padding: 0 10px; font-size: 0.8rem; color: #888888;">OR</span>
-            </div>
-
-            <button type="button" id="google-auth-btn" class="google-btn hover-target">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Icon"
-                    style="width: 18px; height: 18px;">
-                Continue with Google
-            </button>
-            <p style="margin-top: 20px; font-size: 0.9rem; color: #ccc;">
-                <span id="auth-toggle-text">Don't have an account?</span>
-                <a href="#" id="auth-toggle-link" style="color: var(--neon-cyan); text-decoration: none;"
-                    class="hover-target">Register here</a>
-            </p>
-        </div>
-    </div>
-
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
-
-    <div id="preloader">
-        <div class="terminal-loader">
-            <span class="loader-text">> System Boot Initiated...</span>
-            <span class="loader-text">> Loading Automation Frameworks...</span>
-            <span class="loader-text">> Verifying Test Cases...</span>
-            <span class="loader-text success-text">> Access Granted. Welcome.</span>
-        </div>
-    </div>
-
-    <<video autoplay loop muted playsinline class="video-bg">
-        <source src="video/AI Innovations_ Transforming the Technological Terrain (1).mp4" type="video/mp4">
-    </video>
-
-    <div class="video-overlay"></div>
-
-    <div id="log-container"></div>
-
-    <header class="hidden-fade">
-        <div class="hero-content">
-            <span
-                style="color: #00f3ff; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; font-weight: bold; margin-bottom: 5px; display: block;">
-                Software Engineer
-            </span>
-            <h1 class="glitch" data-text="Sagar Kumar">Sagar Kumar</h1>
-            <div class="typewriter-container">
-                <span id="typewriter"></span><span class="cursor-blink">&nbsp;</span>
-            </div>
-            <p class="subtitle">QA Automation Architect | Engineering Flawless Systems</p>
-
-            <div class="contact-links"
-                style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 20px;">
-
-                <a href="mailto:skdas1641999@gmail.com" class="neon-btn magnetic-btn hover-target">Email Me</a>
-                <a href="tel:6299134504" class="neon-btn magnetic-btn hover-target">Call Now</a>
-
-                <button id="resume-btn" class="neon-btn magnetic-btn hover-target"
-                    style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: inherit;">
-                    DOWNLOAD RESUME
-                    <span id="download-count"
-                        style="font-size: 0.8rem; color: #fff; background: rgba(0, 243, 255, 0.2); padding: 2px 6px; border-radius: 4px;">(0)</span>
-                </button>
-
-                <div id="email-form-container" style="display: none; align-items: center; gap: 10px;">
-                    <input type="email" id="visitor-email" placeholder="Enter your email..." required
-                        class="auth-input hover-target"
-                        style="padding: 8px 12px; font-size: 0.85rem; width: 200px; margin-bottom: 0;">
-                    <button id="submit-email-btn" class="neon-btn hover-target"
-                        style="padding: 8px 15px; font-size: 0.85rem; cursor: pointer;">SUBMIT</button>
+    <!-- Sticky Glass Navbar -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="#top" class="brand" aria-label="Sagar Kumar Home">
+                <img src="video/logo/S.K. Automation.png" alt="S.K. Automation Logo" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-name">Sagar Kumar</span>
+                    <span class="brand-role">QA AUTOMATION</span>
                 </div>
+            </a>
 
+            <nav aria-label="Primary Navigation">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#bugs">Bug Tracker</a></li>
+                    <li><a href="#handbooks">Handbooks</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" id="nav-auth-btn" class="btn btn-secondary btn-sm hide-mobile">Login</button>
+                <button type="button" id="nav-resume-btn" class="btn btn-primary btn-sm hide-mobile">Resume</button>
+                <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
             </div>
         </div>
     </header>
 
-    <section id="about" class="hidden-3d">
-        <h2 class="section-title"><span>01.</span> Profile Summary</h2>
-        <div class="glass-card full-width hover-target-card">
-            <p class="about-text">
-                I am a detail-oriented Testing Engineer with over 3+ years of experience in both Manual and Automation
-                testing,
-                bridging the gap between rapid development and rock-solid reliability. From executing complex manual
-                exploratory testing to building scalable automation POM frameworks in Playwright and Python, my focus
-                is always on delivering flawless software. I thrive in Agile environments, hunting bugs before they
-                reach
-                the users.
-            </p>
-        </div>
-    </section>
-
-    <section id="experience" class="hidden-3d">
-        <h2 class="section-title"><span>02.</span> Professional Experience</h2>
-        <div class="glass-card full-width experience-card hover-target-card">
-            <div class="exp-header">
-                <h3>Software Testing Engineer</h3>
-                <span class="company">Onelap Telematics Pvt. Ltd. | March 2023 - Present</span>
-            </div>
-            <ul>
-                <li>Engineered test plans for Web, CRM, and Mobile platforms, ensuring cross-device stability.</li>
-                <li>Executed robust UI, regression, and API tests via Postman, validated by deep SQL database queries.
-                </li>
-                <li>Initiated automation test scripts using Playwright to accelerate release cycles.</li>
-                <li>Played a critical role in stabilizing GPS tracking logic and Dashcam connectivity modules.</li>
-            </ul>
-        </div>
-    </section>
-
-    <section id="skills">
-
-        <h2 class="section-title hidden-3d">
-            <span>03.</span> Technical Arsenal
-        </h2>
-
-        <div class="skills-grid">
-
-            <!-- CORE TESTING -->
-            <div class="glass-card skill-card hidden-3d hover-target-card">
-
-                <div class="icon">🔍</div>
-
-                <h3>Core Testing</h3>
-
-                <p>
-                    Expertise in Manual Testing including Functional,
-                    Regression, UI, Integration, System, UAT,
-                    Smoke & Sanity Testing with strong defect analysis skills.
-                </p>
-
-                <a href="details.html?skill=core-testing" id="core-testing-btn" data-skill="core-testing"
-                    class="neon-btn details-btn">
-                    View Details
-                </a>
-
-            </div>
-
-            <!-- AUTOMATION -->
-            <div class="glass-card skill-card hidden-3d hover-target-card" style="transition-delay: 0.1s;">
-
-                <div class="icon">⚙️</div>
-
-                <h3>Automation Testing</h3>
-
-                <p>
-                    Automation expertise using Playwright with Python,
-                    API Testing using Postman,
-                    Page Object Model (POM),
-                    reusable framework development,
-                    and end-to-end test automation.
-                </p>
-
-                <a href="automation.html" class="neon-btn details-btn">
-                    View Details
-                </a>
-
-            </div>
-
-            <!-- FRAMEWORK -->
-            <div class="glass-card skill-card hidden-3d hover-target-card" style="transition-delay: 0.2s;">
-
-                <div class="icon">🏗️</div>
-
-                <h3>Framework & CI/CD</h3>
-
-                <p>
-                    Hands-on experience with BDD Frameworks using Gherkin,
-                    Pytest-BDD Architecture,
-                    Jenkins CI/CD Pipelines,
-                    Agile/Scrum practices,
-                    and scalable automation framework design.
-                </p>
-
-                <a href="llm-testing.html" class="neon-btn details-btn">
-                    View Details
-                </a>
-
-            </div>
-
-            <div class="glass-card skill-card hidden-3d hover-target-card" style="transition-delay: 0.3s;">
-                <div class="icon">🌐</div>
-                <h3>Web Technologies</h3>
-                <p>
-                    Basic knowledge of HTML, CSS, and JavaScript. Proficient in understanding frontend code structure,
-                    integrating new scripts, and effectively debugging/fixing UI issues.
-                </p>
-                <a href="#projects" class="neon-btn details-btn">
-                    View Details
-                </a>
-            </div>
-
-            <!-- TOOLS -->
-            <div class="glass-card skill-card hidden-3d hover-target-card" style="transition-delay: 0.3s;">
-
-                <div class="icon">🛠️</div>
-
-                <h3>Tools & Platforms</h3>
-
-                <p>
-                    Experienced with SQL, JIRA, Trello, Grafana,
-                    Xcode, Google Play Console,
-                    Browser DevTools, Postman,
-                    and modern testing & debugging platforms.
-                </p>
-
-                <a href="details.html?skill=tools" class="neon-btn details-btn">
-                    View Details
-                </a>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section id="projects">
-        <h2 class="section-title hidden-3d"><span>04.</span> Project Highlights</h2>
-        <div class="project-grid">
-            <div class="glass-card project-card hidden-3d hover-target-card">
-                <h3>🛒 E-Commerce Testing (onelap.in)</h3>
-                <p>Performed manual and Playwright automation to validate UI elements, responsiveness, and end-to-end
-                    order workflows including cart, coupon application, and multiple payment methods.</p>
-                <a href="https://www.onelap.in/" class="neon-btn magnetic-btn">View Project</a>
-
-            </div>
-            <div class="glass-card project-card hidden-3d hover-target-card" style="transition-delay: 0.1s;">
-                <h3>🛰️ GPS Tracking & Dashcam App</h3>
-                <p>Verified live location, route accuracy, and dashcam playback on Android & iOS. Validated app-hardware
-                    connectivity and executed API testing in Postman, serving over 200,000 active users.</p>
-                <a href="https://play.google.com/store/apps/details?id=in.onelap.gpstracker&hl=en_IN"
-                    class="neon-btn magnetic-btn">View Project</a>
-            </div>
-            <div class="glass-card project-card hidden-3d hover-target-card" style="transition-delay: 0.2s;">
-                <h3>📊 Web Tracking Dashboard (web.onelap.in)</h3>
-                <p>Tested the main web tracking CRM dashboard, verifying core vehicle monitoring features like real-time
-                    Location tracking, Route history, Events logs, Trips, and comprehensive Summaries.</p>
-                <a href="https://web.onelap.in/" class="neon-btn magnetic-btn">View Project</a>
-            </div>
-            <div class="glass-card project-card hidden-3d hover-target-card" style="transition-delay: 0.3s;">
-                <h3>💼 Onelap Sales & Support CRM</h3>
-                <p>
-                    Executed comprehensive end-to-end testing for support and sales modules, ensuring seamless customer
-                    interactions, accurate issue resolution, improved system reliability, and an enhanced user
-                    experience across web and mobile applications.
-                </p>
-                <a href="#projects" class="neon-btn magnetic-btn">View Project</a>
-            </div>
-
-            <div class="glass-card project-card hidden-3d hover-target-card">
-                <h3>🤖 AI-Powered Personal Portfolio</h3>
-                <p>
-                    Designed and developed a responsive personal portfolio website utilizing HTML, CSS, JavaScript, and
-                    Python. Successfully leveraged Gemini AI throughout the development lifecycle for code structuring,
-                    optimization, and integrating a live smart AI assistant (Elara) to handle real-time visitor
-                    interactions.
-                </p>
-
-                <a href="javascript:void(0)" onclick="toggleChat()" class="neon-btn magnetic-btn">
-                    View Project
-                </a>
-            </div>
-        </div>
-
-    </section>
-
-    <section id="bug-tracker-section" style="padding: 50px 20px; max-width: 1200px; margin: 0 auto;">
-        <h2 style="color: #fff; text-align: center; font-size: 2.5rem; margin-bottom: 40px;">
-            Tracked <span style="color: #00f3ff; text-shadow: 0 0 10px #00f3ff;">Bugs</span>
-        </h2>
-
-        <div class="bug-grid">
-
-            <div class="bug-card hover-target">
-                <div class="bug-header">
-                    <span class="bug-id">BUG-001</span>
-                    <span class="badge badge-fixed">Fixed</span>
-                </div>
-                <h3 class="bug-title">Cursor missing on Auth Modal</h3>
-                <p class="bug-desc">Custom mouse cursor goes behind the modal blur overlay preventing user interaction.
-                </p>
-                <div class="bug-footer">
-                    <span class="severity severity-high">Severity: High</span>
-                </div>
-            </div>
-
-            <div class="bug-card hover-target">
-                <div class="bug-header">
-                    <span class="bug-id">BUG-002</span>
-                    <span class="badge badge-open">Open</span>
-                </div>
-                <h3 class="bug-title">Mobile Menu Glitch</h3>
-                <p class="bug-desc">Navigation menu sometimes overlaps with the hero section on screens smaller than
-                    360px.</p>
-                <div class="bug-footer">
-                    <span class="severity severity-medium">Severity: Medium</span>
-                </div>
-            </div>
-
-            <div class="bug-card hover-target">
-                <div class="bug-header">
-                    <span class="bug-id">BUG-003</span>
-                    <span class="badge badge-fixed">Fixed</span>
-                </div>
-                <h3 class="bug-title">Duplicate Email Download</h3>
-                <p class="bug-desc">System allows multiple resume downloads with the same email address without warning.
-                </p>
-                <div class="bug-footer">
-                    <span class="severity severity-low">Severity: Low</span>
-                </div>
-            </div>
-            <div class="bug-card hover-target">
-                <div class="bug-header">
-                    <span class="bug-id">BUG-004</span>
-                    <span class="badge badge-fixed">Fixed</span>
-                </div>
-                <h3 class="bug-title">Download API Count Abuse</h3>
-                <p class="bug-desc">Endpoint was unprotected. Repeatedly hitting the API artificially increased the
-                    download counter without an actual file download. Fixed via validation check.</p>
-                <div class="bug-footer">
-                    <span class="severity severity-high">Severity: High</span>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <section id="services" class="hidden-3d">
-        <div class="glass-card cta-card hover-target-card">
-            <h2>Need Your Platform Tested?</h2>
-            <p>If you need your website or app tested, feel free to contact me.</p>
-            <p class="eng-text">I ensure your digital products are bug-free, scalable, and production-ready.</p>
-            <a href="mailto:skdas1641999@gmail.com" class="neon-btn magnetic-btn cta-btn hover-target">Let's Talk
-                Business</a>
-        </div>
-    </section>
-
-    <footer class="hidden-fade">
-        <div class="social-links">
-            <a href="https://www.linkedin.com/in/sagarautomation" target="_blank" rel="noopener noreferrer"
-                class="hover-target">LinkedIn</a>
-            <a href="https://github.com/sagarkumar456" target="_blank" rel="noopener noreferrer"
-                class="hover-target">GitHub</a>
-        </div>
-        <p>B.C.A Graduate (BRABU) | Based in Noida</p>
-        <p class="copyright">© 2026 Sagar Kumar. All systems nominal.</p>
-    </footer>
-
-    <button id="chat-toggle-btn" onclick="toggleChat()">💬</button>
-
-    <div class="chat-container" id="chat-container" style="display: none;">
-        <div class="chat-header">
-            Support Chat
-            <span class="close-btn" onclick="toggleChat()">✖</span>
-        </div>
-        <div class="chat-box" id="chat-box">
-            <div class="message bot-message">Hello! How may I assist you today?</div>
-        </div>
-        <div class="input-area">
-            <input type="text" id="user-input" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
-            <button onclick="sendMessage()">➤</button>
+    <!-- Responsive Mobile Drawer -->
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+        <a href="#about">01. About</a>
+        <a href="#experience">02. Experience</a>
+        <a href="#skills">03. Technical Arsenal</a>
+        <a href="#projects">04. Featured Projects</a>
+        <a href="#bugs">05. Bug Tracker</a>
+        <a href="#handbooks">06. QA Handbooks</a>
+        <a href="#contact">07. Contact</a>
+        <div class="mobile-menu-actions">
+            <button type="button" id="mobile-auth-btn" class="btn btn-secondary btn-sm">Login</button>
+            <button type="button" id="mobile-resume-btn" class="btn btn-primary btn-sm">Resume</button>
         </div>
     </div>
 
+    <main id="top">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <div class="hero-identity">
+                        <img src="assets/sagar-profile.jpg" alt="Sagar Kumar" class="hero-avatar">
+                        <div class="hero-identity-meta">
+                            <div class="status-badge">
+                                <span class="status-dot"></span>
+                                Open to QA &amp; Automation Roles
+                            </div>
+                            <p class="hero-subtitle">Software Testing &amp; QA Automation Engineer</p>
+                        </div>
+                    </div>
+
+                    <h1 class="hero-title">
+                        Hi, I'm <span class="accent">Sagar Kumar</span>
+                    </h1>
+
+                    <div class="typewriter-line" aria-live="polite">
+                        <span class="typewriter-prefix">&gt;</span>
+                        <span id="typewriter"></span>
+                        <span class="typewriter-cursor" aria-hidden="true"></span>
+                    </div>
+
+                    <p class="hero-desc">
+                        Bridging rapid development and rock-solid reliability. With 3+ years of experience across Manual, API, Mobile, and Playwright + Python automation, I help teams ship confident, bug-free releases.
+                    </p>
+
+                    <div class="hero-ctas">
+                        <button type="button" id="hero-resume-btn" class="btn btn-primary">
+                            Download Resume
+                            <span id="download-count" class="count-pill">(0)</span>
+                        </button>
+                        <a href="#projects" class="btn btn-secondary">View Projects</a>
+                        <button type="button" class="btn btn-ghost" onclick="openChatWithPrompt('Tell me about Sagar Kumar')">Ask Elara AI</button>
+                    </div>
+
+                    <div class="hero-meta">
+                        <a href="mailto:skdas1641999@gmail.com">✉ skdas1641999@gmail.com</a>
+                        <a href="https://www.linkedin.com/in/sagarautomation" target="_blank" rel="noopener noreferrer">↗ LinkedIn</a>
+                        <a href="https://github.com/sagarkumar456" target="_blank" rel="noopener noreferrer">↗ GitHub</a>
+                    </div>
+                </div>
+
+                <!-- Right Side: Interactive QA Test Runner Card -->
+                <div class="runner-card reveal" aria-label="Automated Test Suite Summary">
+                    <div class="runner-header">
+                        <div class="window-dots" aria-hidden="true">
+                            <span class="dot-red"></span>
+                            <span class="dot-amber"></span>
+                            <span class="dot-green"></span>
+                        </div>
+                        <span class="runner-title">playwright-suite.spec.py</span>
+                        <span class="runner-badge">ALL PASSING</span>
+                    </div>
+                    <div class="runner-body">
+                        <div class="runner-cmd">$ <strong>pytest --bdd --browser=chromium</strong></div>
+                        <div class="test-row">
+                            <span class="test-name"><span class="test-pass">PASS</span> ecommerce_checkout_flow</span>
+                            <span class="test-time">1.42s</span>
+                        </div>
+                        <div class="test-row">
+                            <span class="test-name"><span class="test-pass">PASS</span> gps_live_tracking_api</span>
+                            <span class="test-time">0.68s</span>
+                        </div>
+                        <div class="test-row">
+                            <span class="test-name"><span class="test-pass">PASS</span> crm_sales_support_crud</span>
+                            <span class="test-time">1.15s</span>
+                        </div>
+                        <div class="test-row">
+                            <span class="test-name"><span class="test-pass">PASS</span> dashcam_playback_sync</span>
+                            <span class="test-time">0.94s</span>
+                        </div>
+                        <div class="test-row">
+                            <span class="test-name"><span class="test-pass">PASS</span> sql_integrity_validation</span>
+                            <span class="test-time">0.37s</span>
+                        </div>
+                        <div class="runner-footer">
+                            <div class="runner-summary">
+                                <span class="passed">5/5 Passed</span>
+                                <span class="users">200K+ Users Verified</span>
+                            </div>
+                            <button type="button" id="rerun-suite-btn" class="btn btn-secondary btn-sm">Re-run</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Stats Strip -->
+        <section class="stats-section" aria-label="Key Career Highlights">
+            <div class="container stats-grid reveal">
+                <div class="stat-card">
+                    <div class="stat-value">3+ Years</div>
+                    <div class="stat-label">Manual &amp; Automation QA Experience</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">200K+</div>
+                    <div class="stat-label">Active App Users Supported</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">Web &amp; Mobile</div>
+                    <div class="stat-label">CRM, E-Commerce, Android &amp; iOS</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">POM + BDD</div>
+                    <div class="stat-label">Playwright, Pytest &amp; Jenkins CI/CD</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 01. About -->
+        <section id="about">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">01. Profile Summary</span>
+                    <h2 class="section-title">Detail-Oriented Quality Engineering</h2>
+                </div>
+
+                <div class="about-grid">
+                    <div class="glass-card reveal">
+                        <p class="about-text">
+                            I am a detail-oriented Software Testing Engineer with over 3+ years of experience across both Manual and Automation testing, bridging the gap between fast Agile delivery and dependable software quality.
+                        </p>
+                        <p class="about-text">
+                            From executing exploratory manual scenarios on high-traffic GPS tracking apps to building scalable Page Object Model (POM) automation suites with Playwright and Python, my goal is always the same: catch bugs early and ship experiences users trust.
+                        </p>
+                        <div class="pill-list">
+                            <span class="pill pill-cyan">Playwright + Python</span>
+                            <span class="pill pill-cyan">API Testing (Postman)</span>
+                            <span class="pill pill-green">SQL Validation</span>
+                            <span class="pill">Agile / Scrum</span>
+                            <span class="pill">SDLC &amp; STLC</span>
+                            <span class="pill">B.C.A (BRABU)</span>
+                            <span class="pill">Noida, India</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card focus-card reveal">
+                        <div class="profile-mini">
+                            <img src="assets/sagar-profile.jpg" alt="Sagar Kumar Portrait" class="profile-mini-img">
+                            <div>
+                                <div class="profile-mini-name">Sagar Kumar</div>
+                                <div class="profile-mini-role">QA Automation Engineer • Noida</div>
+                            </div>
+                        </div>
+                        <h3>Core Focus Areas</h3>
+                        <ul class="focus-list">
+                            <li><span>01</span> End-to-end Web, CRM &amp; E-Commerce testing with responsive QA.</li>
+                            <li><span>02</span> Android &amp; iOS release validation via Play Console &amp; Xcode.</li>
+                            <li><span>03</span> REST API &amp; backend verification using Postman and SQL joins.</li>
+                            <li><span>04</span> Scalable POM, Pytest-BDD (Gherkin) &amp; Jenkins CI/CD pipelines.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02. Experience -->
+        <section id="experience">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">02. Work Experience</span>
+                    <h2 class="section-title">Where I've Delivered Quality</h2>
+                </div>
+
+                <div class="timeline">
+                    <article class="glass-card timeline-item reveal">
+                        <span class="timeline-dot" aria-hidden="true"></span>
+                        <div class="exp-header">
+                            <div>
+                                <h3 class="exp-role">Software Testing Engineer</h3>
+                                <p class="exp-company">Onelap Telematics Pvt. Ltd. — Noida</p>
+                            </div>
+                            <span class="exp-date">March 2023 – Present</span>
+                        </div>
+
+                        <ul class="exp-list">
+                            <li>Engineered comprehensive test plans and executed functional, regression, UI, and UAT suites across Web, CRM, and Mobile platforms.</li>
+                            <li>Executed REST API tests in Postman and validated backend data accuracy using complex SQL queries and log monitoring in Grafana.</li>
+                            <li>Built and maintained Playwright + Python automation scripts using Page Object Model (POM) and Pytest-BDD (Gherkin) architecture.</li>
+                            <li>Configured Jenkins CI/CD jobs to automate regression runs and accelerate release cycles.</li>
+                            <li>Stabilized critical GPS live-tracking logic and Dashcam hardware connectivity modules serving 200,000+ active users.</li>
+                            <li>Managed mobile release builds including Flutter Android App Bundles (AAB) on Google Play Console and iOS builds via Xcode.</li>
+                        </ul>
+
+                        <div class="pill-list">
+                            <span class="pill pill-cyan">Playwright</span>
+                            <span class="pill pill-cyan">Python</span>
+                            <span class="pill">Pytest-BDD</span>
+                            <span class="pill">Postman</span>
+                            <span class="pill">SQL</span>
+                            <span class="pill">Jenkins</span>
+                            <span class="pill">JIRA</span>
+                            <span class="pill">Grafana</span>
+                            <span class="pill">Xcode</span>
+                            <span class="pill">Play Console</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03. Technical Arsenal -->
+        <section id="skills">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">03. Technical Arsenal</span>
+                    <h2 class="section-title">Tools, Frameworks &amp; QA Expertise</h2>
+                    <p class="section-desc">Balanced manual precision with modern test automation and CI/CD engineering.</p>
+                </div>
+
+                <div class="skills-grid">
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">🔍</div>
+                        <h3>Core Manual Testing</h3>
+                        <p>Strong command over Functional, Regression, Smoke, Sanity, UI, Integration, System, and UAT testing with sharp defect analysis.</p>
+                        <div class="pill-list">
+                            <span class="pill">Functional</span>
+                            <span class="pill">Regression</span>
+                            <span class="pill">UAT</span>
+                            <span class="pill">STLC</span>
+                        </div>
+                        <a href="details.html?skill=core-testing" class="card-link">Open Manual Handbook →</a>
+                    </article>
+
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">⚙️</div>
+                        <h3>Automation Testing</h3>
+                        <p>End-to-end automation using Playwright with Python, reusable Page Object Model (POM) architecture, and Postman API validation.</p>
+                        <div class="pill-list">
+                            <span class="pill pill-cyan">Playwright</span>
+                            <span class="pill pill-cyan">Python</span>
+                            <span class="pill">POM</span>
+                            <span class="pill">Postman</span>
+                        </div>
+                        <a href="automation.html" class="card-link">Open Automation Handbook →</a>
+                    </article>
+
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">🏗️</div>
+                        <h3>Frameworks &amp; CI/CD</h3>
+                        <p>Behavior-Driven Development with Gherkin &amp; Pytest-BDD, automated Jenkins pipelines, Agile workflows, and structured test reporting.</p>
+                        <div class="pill-list">
+                            <span class="pill">Pytest-BDD</span>
+                            <span class="pill">Gherkin</span>
+                            <span class="pill">Jenkins</span>
+                            <span class="pill">LLM Testing</span>
+                        </div>
+                        <a href="llm-testing.html" class="card-link">Open CI/CD &amp; LLM Guide →</a>
+                    </article>
+
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">🛠️</div>
+                        <h3>Tools &amp; Platforms</h3>
+                        <p>Hands-on with SQL databases, JIRA &amp; Trello tracking, Grafana monitoring, Browser DevTools, Xcode, and Google Play Console.</p>
+                        <div class="pill-list">
+                            <span class="pill">SQL</span>
+                            <span class="pill">JIRA</span>
+                            <span class="pill">Grafana</span>
+                            <span class="pill">Xcode</span>
+                        </div>
+                        <a href="manual-testing-3d.html" class="card-link">Launch Interactive QA Lab →</a>
+                    </article>
+
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">🌐</div>
+                        <h3>Web Technologies</h3>
+                        <p>Working knowledge of HTML, CSS, and JavaScript to understand frontend code structure, inspect DOM issues, and debug UI defects efficiently.</p>
+                        <div class="pill-list">
+                            <span class="pill">HTML5</span>
+                            <span class="pill">CSS3</span>
+                            <span class="pill">JavaScript</span>
+                            <span class="pill">DevTools</span>
+                        </div>
+                        <a href="#projects" class="card-link">See Web Projects →</a>
+                    </article>
+
+                    <article class="glass-card skill-card reveal">
+                        <div class="skill-icon">🤖</div>
+                        <h3>AI-Assisted QA</h3>
+                        <p>Leveraging modern LLM tools for faster test-case ideation, automation scaffolding, bug triage, and building interactive AI web experiences.</p>
+                        <div class="pill-list">
+                            <span class="pill pill-green">Groq / LLMs</span>
+                            <span class="pill">Prompt QA</span>
+                            <span class="pill">Python Flask</span>
+                        </div>
+                        <a href="automation-3d.html" class="card-link">Launch 3D Automation Lab →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04. Featured Projects -->
+        <section id="projects">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">04. Project Highlights</span>
+                    <h2 class="section-title">Selected Testing &amp; Engineering Work</h2>
+                    <p class="section-desc">Real-world web, mobile, IoT, CRM, and AI projects tested for scale and reliability.</p>
+                </div>
+
+                <div class="projects-grid">
+                    <article class="glass-card project-card reveal">
+                        <div class="project-top">
+                            <span class="domain-badge">E-Commerce</span>
+                            <span class="project-icon">🛒</span>
+                        </div>
+                        <h3>Onelap Store (onelap.in)</h3>
+                        <p>Manual and Playwright automation testing validating UI responsiveness, product flows, cart logic, coupon application, and end-to-end checkout with multiple payment methods.</p>
+                        <div class="pill-list">
+                            <span class="pill pill-cyan">Playwright</span>
+                            <span class="pill">Manual QA</span>
+                            <span class="pill">Checkout E2E</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="https://www.onelap.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Live Site ↗</a>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="openChatWithPrompt('Tell me about the onelap.in e-commerce testing project')">Ask Elara</button>
+                        </div>
+                    </article>
+
+                    <article class="glass-card project-card reveal">
+                        <div class="project-top">
+                            <span class="domain-badge">IoT &amp; Mobile</span>
+                            <span class="project-icon">🛰️</span>
+                        </div>
+                        <h3>GPS Tracking &amp; Dashcam App</h3>
+                        <p>Verified live location, route accuracy, and dashcam playback on Android &amp; iOS. Tested app-hardware connectivity and REST APIs via Postman for 200,000+ active users.</p>
+                        <div class="pill-list">
+                            <span class="pill pill-green">200K+ Users</span>
+                            <span class="pill">Android &amp; iOS</span>
+                            <span class="pill">Postman API</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="https://play.google.com/store/apps/details?id=in.onelap.gpstracker&hl=en_IN" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Play Store ↗</a>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="openChatWithPrompt('Tell me about the GPS Tracking and Dashcam project')">Ask Elara</button>
+                        </div>
+                    </article>
+
+                    <article class="glass-card project-card reveal">
+                        <div class="project-top">
+                            <span class="domain-badge">Web Dashboard</span>
+                            <span class="project-icon">📊</span>
+                        </div>
+                        <h3>Web Tracking Dashboard (web.onelap.in)</h3>
+                        <p>Validated vehicle monitoring modules including real-time location tracking, route history, event logs, trips, and summary reports across desktop browsers.</p>
+                        <div class="pill-list">
+                            <span class="pill">UI &amp; Functional</span>
+                            <span class="pill">SQL Validation</span>
+                            <span class="pill">Cross-Browser</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="https://web.onelap.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Live App ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="glass-card project-card reveal">
+                        <div class="project-top">
+                            <span class="domain-badge">Enterprise CRM</span>
+                            <span class="project-icon">💼</span>
+                        </div>
+                        <h3>Onelap Sales &amp; Support CRM</h3>
+                        <p>Comprehensive end-to-end manual testing across customer support and sales workflows, ensuring accurate issue resolution and reliable daily operations for internal teams.</p>
+                        <div class="pill-list">
+                            <span class="pill">Regression QA</span>
+                            <span class="pill">CRM Workflows</span>
+                            <span class="pill">JIRA</span>
+                        </div>
+                        <div class="project-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openChatWithPrompt('Tell me about Onelap CRM testing')">Project Details</button>
+                        </div>
+                    </article>
+
+                    <article class="glass-card project-card reveal">
+                        <div class="project-top">
+                            <span class="domain-badge">AI Web App</span>
+                            <span class="project-icon">🤖</span>
+                        </div>
+                        <h3>AI-Powered Personal Portfolio</h3>
+                        <p>Designed and built this responsive portfolio with HTML, CSS, JavaScript, Firebase Auth/RTDB, and a Python Flask + Groq AI assistant (Elara) for real-time visitor Q&amp;A.</p>
+                        <div class="pill-list">
+                            <span class="pill pill-cyan">HTML / CSS / JS</span>
+                            <span class="pill">Python Flask</span>
+                            <span class="pill">Groq LLM</span>
+                        </div>
+                        <div class="project-actions">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithPrompt('Hi Elara, what can you tell me about this portfolio?')">Chat with Elara</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05. Interactive Bug Tracker -->
+        <section id="bugs">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">05. QA Showcase</span>
+                    <h2 class="section-title">Portfolio Bug Tracker</h2>
+                    <p class="section-desc">Even my own portfolio gets QA tested. Real issues logged, prioritized, and resolved during redesign.</p>
+                </div>
+
+                <div class="bug-toolbar reveal">
+                    <div class="filter-tabs" role="tablist" aria-label="Filter bugs">
+                        <button type="button" class="filter-btn active" data-filter="all">All (4)</button>
+                        <button type="button" class="filter-btn" data-filter="fixed">Fixed (4)</button>
+                        <button type="button" class="filter-btn" data-filter="high">High Severity (2)</button>
+                    </div>
+                </div>
+
+                <div class="bug-grid" id="bug-grid">
+                    <article class="bug-card reveal" data-status="fixed" data-severity="high">
+                        <div class="bug-header">
+                            <span class="bug-id">BUG-001</span>
+                            <span class="badge badge-fixed">Fixed</span>
+                        </div>
+                        <h3 class="bug-title">Cursor Missing on Auth Modal</h3>
+                        <p class="bug-desc">Custom cursor overlay hid behind modal blur preventing interaction. Resolved by replacing hidden cursor with an accessible native cursor.</p>
+                        <div class="bug-footer">
+                            <span class="severity-high">Severity: High</span>
+                            <span class="bug-resolution">Verified</span>
+                        </div>
+                    </article>
+
+                    <article class="bug-card reveal" data-status="fixed" data-severity="medium">
+                        <div class="bug-header">
+                            <span class="bug-id">BUG-002</span>
+                            <span class="badge badge-fixed">Fixed</span>
+                        </div>
+                        <h3 class="bug-title">Mobile Menu Overlap Glitch</h3>
+                        <p class="bug-desc">Navigation overlapped hero text on narrow viewports. Fixed with a dedicated sticky navbar and collapsible mobile drawer.</p>
+                        <div class="bug-footer">
+                            <span class="severity-medium">Severity: Medium</span>
+                            <span class="bug-resolution">Verified in Redesign</span>
+                        </div>
+                    </article>
+
+                    <article class="bug-card reveal" data-status="fixed" data-severity="low">
+                        <div class="bug-header">
+                            <span class="bug-id">BUG-003</span>
+                            <span class="badge badge-fixed">Fixed</span>
+                        </div>
+                        <h3 class="bug-title">Duplicate Email Download</h3>
+                        <p class="bug-desc">Visitors could trigger repeated resume counts with the same email address. Added Firebase lookup check before allowing duplicate increments.</p>
+                        <div class="bug-footer">
+                            <span class="severity-low">Severity: Low</span>
+                            <span class="bug-resolution">Verified</span>
+                        </div>
+                    </article>
+
+                    <article class="bug-card reveal" data-status="fixed" data-severity="high">
+                        <div class="bug-header">
+                            <span class="bug-id">BUG-004</span>
+                            <span class="badge badge-fixed">Fixed</span>
+                        </div>
+                        <h3 class="bug-title">Download API Count Abuse</h3>
+                        <p class="bug-desc">Unvalidated download increment requests inflated the counter without valid email checks. Fixed with input validation before updating count.</p>
+                        <div class="bug-footer">
+                            <span class="severity-high">Severity: High</span>
+                            <span class="bug-resolution">Verified</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 06. QA Knowledge Hub -->
+        <section id="handbooks">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">06. QA Knowledge Hub</span>
+                    <h2 class="section-title">Handbooks &amp; Interactive 3D Labs</h2>
+                    <p class="section-desc">Structured testing notes and cyberpunk learning dashboards built alongside my QA journey.</p>
+                </div>
+
+                <div class="hub-grid">
+                    <a href="details.html" class="glass-card hub-card reveal">
+                        <span class="hub-tag">Handbook</span>
+                        <h3>Manual Testing Guide</h3>
+                        <p>SDLC, STLC, test types, defect lifecycle, and real-world QA checklists.</p>
+                        <span class="card-link">Read Guide →</span>
+                    </a>
+
+                    <a href="automation.html" class="glass-card hub-card reveal">
+                        <span class="hub-tag">Handbook</span>
+                        <h3>Automation Testing Guide</h3>
+                        <p>Playwright, Python, POM architecture, Pytest-BDD, and API automation.</p>
+                        <span class="card-link">Read Guide →</span>
+                    </a>
+
+                    <a href="llm-testing.html" class="glass-card hub-card reveal">
+                        <span class="hub-tag">Handbook</span>
+                        <h3>CI/CD &amp; LLM Testing</h3>
+                        <p>Jenkins pipelines, automated test execution, and modern AI testing notes.</p>
+                        <span class="card-link">Read Guide →</span>
+                    </a>
+
+                    <a href="manual-testing-3d.html" class="glass-card hub-card reveal">
+                        <span class="hub-tag">Interactive Lab</span>
+                        <h3>3D Manual QA Dashboard</h3>
+                        <p>Visual cyberpunk dashboard exploring core manual testing concepts.</p>
+                        <span class="card-link">Open Lab →</span>
+                    </a>
+
+                    <a href="automation-3d.html" class="glass-card hub-card reveal">
+                        <span class="hub-tag">Interactive Lab</span>
+                        <h3>3D Automation Dashboard</h3>
+                        <p>Interactive server-styled dashboard for Playwright &amp; automation workflows.</p>
+                        <span class="card-link">Open Lab →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07. Contact CTA -->
+        <section id="contact">
+            <div class="container">
+                <div class="cta-box reveal">
+                    <h2>Need Your Platform Tested?</h2>
+                    <p>Whether you're hiring a QA Automation Engineer or need thorough testing for your web or mobile product, let's connect and make it production-ready.</p>
+                    <div class="cta-actions">
+                        <a href="mailto:skdas1641999@gmail.com" class="btn btn-primary">Email Me</a>
+                        <a href="tel:6299134504" class="btn btn-secondary">Call Now</a>
+                        <a href="https://www.linkedin.com/in/sagarautomation" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Connect on LinkedIn ↗</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <div class="footer-info">
+                <p>B.C.A Graduate (BRABU) &bull; Based in Noida, India</p>
+                <p class="copyright">© 2026 Sagar Kumar. All systems nominal.</p>
+            </div>
+            <div class="footer-links">
+                <a href="https://www.linkedin.com/in/sagarautomation" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://github.com/sagarkumar456" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="mailto:skdas1641999@gmail.com">Email</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Resume Download Modal -->
+    <div id="resume-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+        <div class="modal-box">
+            <button type="button" id="close-resume-modal" class="modal-close" aria-label="Close">&times;</button>
+            <h2 id="resume-modal-title" class="modal-title">Download Resume</h2>
+            <p class="modal-subtitle">Enter your email address to download Sagar Kumar's latest QA resume.</p>
+            <form id="resume-form">
+                <input type="email" id="visitor-email" class="form-input" placeholder="you@company.com" required>
+                <button type="submit" id="submit-email-btn" class="btn btn-primary" style="width: 100%;">Download PDF</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="modal-box">
+            <button type="button" id="close-auth" class="modal-close" aria-label="Close">&times;</button>
+            <h2 id="auth-title" class="modal-title">Login</h2>
+            <p class="modal-subtitle">Sign in to access your visitor account.</p>
+
+            <form id="auth-form">
+                <input type="email" id="auth-email" class="form-input" placeholder="Email Address" required>
+                <input type="password" id="auth-password" class="form-input" placeholder="Password" required>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width: 100%;">Login to Account</button>
+            </form>
+
+            <div class="divider"><span>OR</span></div>
+
+            <button type="button" id="google-auth-btn" class="google-btn">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="">
+                Continue with Google
+            </button>
+
+            <p class="modal-switch">
+                <span id="auth-toggle-text">Don't have an account?</span>
+                <a href="#" id="auth-toggle-link">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Elara AI Floating Button & Dark Glass Chat Panel -->
+    <button type="button" id="chat-toggle-btn" onclick="toggleChat()" aria-label="Open Elara AI Assistant">
+        <span>✨</span>
+        <span>Ask Elara</span>
+    </button>
+
+    <aside class="chat-container" id="chat-container" aria-label="Elara AI Assistant">
+        <div class="chat-header">
+            <div class="chat-identity">
+                <div class="chat-avatar">E</div>
+                <div>
+                    <div class="chat-name">Elara AI</div>
+                    <div class="chat-status">● Online — Portfolio Assistant</div>
+                </div>
+            </div>
+            <button type="button" class="chat-close" onclick="toggleChat()" aria-label="Close Chat">&times;</button>
+        </div>
+
+        <div class="chat-box" id="chat-box">
+            <div class="message bot-message">Hello! I'm Elara, Sagar's AI assistant. Ask me about his skills, projects, experience, or how to get in touch.</div>
+        </div>
+
+        <div class="quick-prompts">
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('What are Sagar\'s skills?')">Skills</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('Tell me about his experience')">Experience</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('What projects has he tested?')">Projects</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('How can I contact Sagar?')">Contact</button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ask about skills, projects..." aria-label="Chat message">
+            <button type="button" id="send-chat-btn" onclick="sendMessage()" aria-label="Send message">➤</button>
+        </div>
+    </aside>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Firebase SDK + App Script -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="script.js"></script>
 </body>
-
-
-</html>
 
 </html>
