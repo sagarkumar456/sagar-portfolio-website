@@ -459,75 +459,83 @@
             </div>
         </section>
 
-        <!-- 05. Interactive Bug Tracker -->
+        <!-- 05. Interactive Jira QA Workflow Board -->
         <section id="bugs">
             <div class="container">
                 <div class="section-header reveal">
-                    <span class="section-kicker">05. QA Showcase</span>
-                    <h2 class="section-title">Portfolio Bug Tracker</h2>
-                    <p class="section-desc">Even my own portfolio gets QA tested. Real issues logged, prioritized, and resolved during redesign.</p>
+                    <span class="section-kicker">05. QA Showcase — Jira Workflow</span>
+                    <h2 class="section-title">Live Bug Lifecycle Board</h2>
+                    <p class="section-desc">Watch real portfolio issues move like a live Jira sprint: To Do → In Testing → Waiting for Bug Fix (if a bug is found) → Retest → QA Pass / Done.</p>
                 </div>
 
-                <div class="bug-toolbar reveal">
-                    <div class="filter-tabs" role="tablist" aria-label="Filter bugs">
+                <!-- Workflow Controls & Live Ticker -->
+                <div class="jira-toolbar reveal">
+                    <div class="jira-controls">
+                        <button type="button" id="jira-play-btn" class="btn btn-primary btn-sm">❚❚ Pause Flow</button>
+                        <button type="button" id="jira-replay-btn" class="btn btn-secondary btn-sm">↻ Replay Sprint</button>
+                    </div>
+
+                    <div class="filter-tabs" role="tablist" aria-label="Filter bugs by severity">
                         <button type="button" class="filter-btn active" data-filter="all">All (4)</button>
-                        <button type="button" class="filter-btn" data-filter="fixed">Fixed (4)</button>
-                        <button type="button" class="filter-btn" data-filter="high">High Severity (2)</button>
+                        <button type="button" class="filter-btn" data-filter="high">High (2)</button>
+                        <button type="button" class="filter-btn" data-filter="medium">Medium (1)</button>
+                        <button type="button" class="filter-btn" data-filter="low">Low (1)</button>
                     </div>
                 </div>
 
-                <div class="bug-grid" id="bug-grid">
-                    <article class="bug-card reveal" data-status="fixed" data-severity="high">
-                        <div class="bug-header">
-                            <span class="bug-id">BUG-001</span>
-                            <span class="badge badge-fixed">Fixed</span>
-                        </div>
-                        <h3 class="bug-title">Cursor Missing on Auth Modal</h3>
-                        <p class="bug-desc">Custom cursor overlay hid behind modal blur preventing interaction. Resolved by replacing hidden cursor with an accessible native cursor.</p>
-                        <div class="bug-footer">
-                            <span class="severity-high">Severity: High</span>
-                            <span class="bug-resolution">Verified</span>
-                        </div>
-                    </article>
+                <!-- Live Pipeline Status Flow Bar -->
+                <div class="jira-pipeline reveal" aria-hidden="true">
+                    <span class="pipe-step" data-stage="todo">To Do</span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step" data-stage="testing">In Testing</span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step pipe-bug" data-stage="bugfix">Waiting for Bug Fix</span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step" data-stage="retest">QA Retest</span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step pipe-done" data-stage="done">QA Pass / Done</span>
+                </div>
 
-                    <article class="bug-card reveal" data-status="fixed" data-severity="medium">
-                        <div class="bug-header">
-                            <span class="bug-id">BUG-002</span>
-                            <span class="badge badge-fixed">Fixed</span>
-                        </div>
-                        <h3 class="bug-title">Mobile Menu Overlap Glitch</h3>
-                        <p class="bug-desc">Navigation overlapped hero text on narrow viewports. Fixed with a dedicated sticky navbar and collapsible mobile drawer.</p>
-                        <div class="bug-footer">
-                            <span class="severity-medium">Severity: Medium</span>
-                            <span class="bug-resolution">Verified in Redesign</span>
-                        </div>
-                    </article>
+                <!-- Live Activity Ticker -->
+                <div class="jira-ticker reveal" aria-live="polite">
+                    <span class="ticker-dot"></span>
+                    <span id="jira-activity-text">Sprint ready — initializing QA tickets in To Do...</span>
+                    <span class="ticker-meta" id="jira-sprint-progress">0 / 4 Done</span>
+                </div>
 
-                    <article class="bug-card reveal" data-status="fixed" data-severity="low">
-                        <div class="bug-header">
-                            <span class="bug-id">BUG-003</span>
-                            <span class="badge badge-fixed">Fixed</span>
+                <!-- 4-Column Jira Board -->
+                <div class="jira-board reveal" id="jira-board">
+                    <div class="jira-col" data-col="todo">
+                        <div class="jira-col-header">
+                            <span class="jira-col-title"><span class="col-dot dot-todo"></span>To Do</span>
+                            <span class="jira-col-count" id="count-todo">4</span>
                         </div>
-                        <h3 class="bug-title">Duplicate Email Download</h3>
-                        <p class="bug-desc">Visitors could trigger repeated resume counts with the same email address. Added Firebase lookup check before allowing duplicate increments.</p>
-                        <div class="bug-footer">
-                            <span class="severity-low">Severity: Low</span>
-                            <span class="bug-resolution">Verified</span>
-                        </div>
-                    </article>
+                        <div class="jira-col-body" id="col-todo"></div>
+                    </div>
 
-                    <article class="bug-card reveal" data-status="fixed" data-severity="high">
-                        <div class="bug-header">
-                            <span class="bug-id">BUG-004</span>
-                            <span class="badge badge-fixed">Fixed</span>
+                    <div class="jira-col" data-col="testing">
+                        <div class="jira-col-header">
+                            <span class="jira-col-title"><span class="col-dot dot-testing"></span>In Testing</span>
+                            <span class="jira-col-count" id="count-testing">0</span>
                         </div>
-                        <h3 class="bug-title">Download API Count Abuse</h3>
-                        <p class="bug-desc">Unvalidated download increment requests inflated the counter without valid email checks. Fixed with input validation before updating count.</p>
-                        <div class="bug-footer">
-                            <span class="severity-high">Severity: High</span>
-                            <span class="bug-resolution">Verified</span>
+                        <div class="jira-col-body" id="col-testing"></div>
+                    </div>
+
+                    <div class="jira-col" data-col="bugfix">
+                        <div class="jira-col-header">
+                            <span class="jira-col-title"><span class="col-dot dot-bugfix"></span>Waiting for Bug Fix</span>
+                            <span class="jira-col-count" id="count-bugfix">0</span>
                         </div>
-                    </article>
+                        <div class="jira-col-body" id="col-bugfix"></div>
+                    </div>
+
+                    <div class="jira-col" data-col="done">
+                        <div class="jira-col-header">
+                            <span class="jira-col-title"><span class="col-dot dot-done"></span>QA Pass / Done</span>
+                            <span class="jira-col-count" id="count-done">0</span>
+                        </div>
+                        <div class="jira-col-body" id="col-done"></div>
+                    </div>
                 </div>
             </div>
         </section>

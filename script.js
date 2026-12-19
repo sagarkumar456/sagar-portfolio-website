@@ -226,29 +226,305 @@ if (rerunSuiteBtn) {
 }
 
 // =========================================================
-// INTERACTIVE BUG TRACKER FILTERS
+// INTERACTIVE ANIMATED JIRA QA WORKFLOW BOARD
 // =========================================================
-const filterButtons = document.querySelectorAll(".filter-btn");
-const bugCards = document.querySelectorAll(".bug-card");
+const jiraBoard = document.getElementById("jira-board");
 
-if (filterButtons.length && bugCards.length) {
-    filterButtons.forEach((btn) => {
+if (jiraBoard) {
+    const jiraTickets = [
+        {
+            id: "BUG-001",
+            title: "Cursor Missing on Auth Modal",
+            desc: "Custom cursor hid behind modal blur; fixed with accessible native cursor.",
+            severity: "high",
+            severityLabel: "High",
+            tag: "UI / Auth"
+        },
+        {
+            id: "BUG-002",
+            title: "Mobile Menu Overlap Glitch",
+            desc: "Nav overlapped hero on small screens; fixed via sticky mobile drawer.",
+            severity: "medium",
+            severityLabel: "Medium",
+            tag: "Responsive"
+        },
+        {
+            id: "BUG-003",
+            title: "Duplicate Email Download",
+            desc: "Added Firebase lookup check to prevent duplicate resume counts.",
+            severity: "low",
+            severityLabel: "Low",
+            tag: "Validation"
+        },
+        {
+            id: "BUG-004",
+            title: "Download API Count Abuse",
+            desc: "Validated email input before incrementing download counter.",
+            severity: "high",
+            severityLabel: "High",
+            tag: "API / Security"
+        }
+    ];
+
+    // Realistic Jira sprint sequence:
+    // To Do -> In Testing -> Waiting for Bug Fix (if defect found) -> QA Retest -> QA Pass / Done
+    const sprintSteps = [
+        { id: "BUG-001", col: "testing", chip: "In Testing", chipClass: "chip-testing", stage: "testing", msg: "BUG-001 picked up by QA → moved To Do → In Testing", dot: "" },
+        { id: "BUG-003", col: "testing", chip: "In Testing", chipClass: "chip-testing", stage: "testing", msg: "BUG-003 started validation → In Testing", dot: "" },
+        { id: "BUG-001", col: "bugfix", chip: "Bug Found", chipClass: "chip-bugfix", stage: "bugfix", msg: "Defect found on BUG-001 (cursor hidden on modal) → Waiting for Bug Fix", dot: "is-bug" },
+        { id: "BUG-002", col: "testing", chip: "In Testing", chipClass: "chip-testing", stage: "testing", msg: "BUG-002 moved to QA mobile viewport testing → In Testing", dot: "" },
+        { id: "BUG-003", col: "done", chip: "QA Passed", chipClass: "chip-done", stage: "done", msg: "BUG-003 passed first test run → QA Pass / Done!", dot: "is-done" },
+        { id: "BUG-002", col: "bugfix", chip: "Bug Found", chipClass: "chip-bugfix", stage: "bugfix", msg: "Overlap glitch reproduced on BUG-002 → Waiting for Bug Fix", dot: "is-bug" },
+        { id: "BUG-001", col: "testing", chip: "Retesting", chipClass: "chip-retest", stage: "retest", msg: "Dev pushed fix for BUG-001 → back to QA (Retesting)", dot: "" },
+        { id: "BUG-004", col: "testing", chip: "In Testing", chipClass: "chip-testing", stage: "testing", msg: "BUG-004 API endpoint security check started → In Testing", dot: "" },
+        { id: "BUG-001", col: "done", chip: "QA Passed", chipClass: "chip-done", stage: "done", msg: "BUG-001 verified after fix → QA Pass / Done!", dot: "is-done" },
+        { id: "BUG-004", col: "bugfix", chip: "Bug Found", chipClass: "chip-bugfix", stage: "bugfix", msg: "Unvalidated count abuse caught on BUG-004 → Waiting for Bug Fix", dot: "is-bug" },
+        { id: "BUG-002", col: "testing", chip: "Retesting", chipClass: "chip-retest", stage: "retest", msg: "Dev updated mobile drawer for BUG-002 → QA Retest", dot: "" },
+        { id: "BUG-004", col: "testing", chip: "Retesting", chipClass: "chip-retest", stage: "retest", msg: "Fix deployed for BUG-004 → back to QA (Retesting)", dot: "" },
+        { id: "BUG-002", col: "done", chip: "QA Passed", chipClass: "chip-done", stage: "done", msg: "BUG-002 verified across viewports → QA Pass / Done!", dot: "is-done" },
+        { id: "BUG-004", col: "done", chip: "QA Passed", chipClass: "chip-done", stage: "done", msg: "BUG-004 passed regression → Sprint Complete (4/4 Done)!", dot: "is-done" }
+    ];
+
+    const colEls = {
+        todo: document.getElementById("col-todo"),
+        testing: document.getElementById("col-testing"),
+        bugfix: document.getElementById("col-bugfix"),
+        done: document.getElementById("col-done")
+    };
+    const countEls = {
+        todo: document.getElementById("count-todo"),
+        testing: document.getElementById("count-testing"),
+        bugfix: document.getElementById("count-bugfix"),
+        done: document.getElementById("count-done")
+    };
+    const activityText = document.getElementById("jira-activity-text");
+    const sprintProgress = document.getElementById("jira-sprint-progress");
+    const tickerDot = document.querySelector(".ticker-dot");
+    const playBtn = document.getElementById("jira-play-btn");
+    const replayBtn = document.getElementById("jira-replay-btn");
+    const pipeSteps = document.querySelectorAll(".pipe-step");
+    const jiraFilterBtns = document.querySelectorAll("#bugs .filter-btn");
+
+    const cardMap = {};
+    const ticketState = {};
+    let activeFilter = "all";
+    let stepIndex = 0;
+    let isPlaying = true;
+    let timerId = null;
+    let hasStarted = false;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function createTicketCard(t) {
+        const card = document.createElement("article");
+        card.className = "jira-card";
+        card.dataset.id = t.id;
+        card.dataset.severity = t.severity;
+        card.innerHTML = `
+            <div class="jira-card-top">
+                <span class="bug-id">${t.id}</span>
+                <span class="jira-status-chip chip-todo">To Do</span>
+            </div>
+            <h3 class="jira-card-title">${t.title}</h3>
+            <p class="jira-card-desc">${t.desc}</p>
+            <div class="jira-card-footer">
+                <span class="severity-${t.severity}">● ${t.severityLabel}</span>
+                <span class="jira-tag">${t.tag}</span>
+            </div>
+        `;
+        card.addEventListener("click", () => {
+            const st = ticketState[t.id] || "To Do";
+            showToast(`${t.id} • Current stage: ${st}`, "success");
+        });
+        return card;
+    }
+
+    function updateCounts() {
+        Object.keys(colEls).forEach((key) => {
+            const visibleCount = colEls[key]
+                ? Array.from(colEls[key].children).filter((c) => !c.classList.contains("is-hidden")).length
+                : 0;
+            if (countEls[key]) countEls[key].textContent = String(visibleCount);
+        });
+        const totalDone = colEls.done ? colEls.done.children.length : 0;
+        if (sprintProgress) sprintProgress.textContent = `${totalDone} / ${jiraTickets.length} Done`;
+    }
+
+    function highlightPipeline(stage, colKey) {
+        pipeSteps.forEach((p) => {
+            p.classList.toggle("active", p.dataset.stage === stage);
+        });
+        document.querySelectorAll(".jira-col").forEach((col) => {
+            col.classList.toggle("col-highlight", col.dataset.col === colKey);
+        });
+    }
+
+    function updateTicker(msg, dotClass) {
+        if (activityText) activityText.textContent = msg;
+        if (tickerDot) {
+            tickerDot.classList.remove("is-bug", "is-done");
+            if (dotClass) tickerDot.classList.add(dotClass);
+        }
+    }
+
+    function applyFilter(filter) {
+        activeFilter = filter;
+        Object.values(cardMap).forEach((card) => {
+            const match = filter === "all" || card.dataset.severity === filter;
+            card.classList.toggle("is-hidden", !match);
+        });
+        updateCounts();
+    }
+
+    function resetBoard() {
+        clearTimeout(timerId);
+        stepIndex = 0;
+        Object.values(colEls).forEach((el) => {
+            if (el) el.innerHTML = "";
+        });
+        jiraTickets.forEach((t) => {
+            const card = createTicketCard(t);
+            cardMap[t.id] = card;
+            ticketState[t.id] = "To Do";
+            if (activeFilter !== "all" && t.severity !== activeFilter) {
+                card.classList.add("is-hidden");
+            }
+            if (colEls.todo) colEls.todo.appendChild(card);
+        });
+        highlightPipeline("todo", "todo");
+        updateTicker("Sprint started — all 4 QA tickets queued in To Do.", "");
+        updateCounts();
+    }
+
+    function animateMove(step) {
+        const card = cardMap[step.id];
+        const targetCol = colEls[step.col];
+        if (!card || !targetCol) return;
+
+        const isVisible = !card.classList.contains("is-hidden");
+        const startRect = isVisible ? card.getBoundingClientRect() : null;
+
+        // Update card chip & visual state
+        const chip = card.querySelector(".jira-status-chip");
+        if (chip) {
+            chip.textContent = step.chip;
+            chip.className = `jira-status-chip ${step.chipClass}`;
+        }
+        card.classList.remove("state-testing", "state-bugfix", "state-done", "just-landed");
+        if (step.col === "testing") card.classList.add("state-testing");
+        if (step.col === "bugfix") card.classList.add("state-bugfix");
+        if (step.col === "done") card.classList.add("state-done");
+        ticketState[step.id] = step.chip;
+
+        // Move real card into destination column
+        targetCol.prepend(card);
+        updateCounts();
+        highlightPipeline(step.stage, step.col);
+        updateTicker(step.msg, step.dot);
+
+        // Smooth cross-column flying clone animation
+        if (isVisible && startRect && !prefersReducedMotion && typeof card.animate === "function") {
+            const endRect = card.getBoundingClientRect();
+            const clone = card.cloneNode(true);
+            clone.classList.add("jira-flying-card");
+            clone.style.top = `${startRect.top}px`;
+            clone.style.left = `${startRect.left}px`;
+            clone.style.width = `${startRect.width}px`;
+            clone.style.height = `${startRect.height}px`;
+            document.body.appendChild(clone);
+
+            card.style.opacity = "0";
+
+            const dx = endRect.left - startRect.left;
+            const dy = endRect.top - startRect.top;
+            const tilt = dx > 0 ? "1.6deg" : "-1.6deg";
+
+            const anim = clone.animate(
+                [
+                    { transform: "translate(0px, 0px) scale(1) rotate(0deg)" },
+                    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 18}px) scale(1.04) rotate(${tilt})`, offset: 0.5 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(1) rotate(0deg)` }
+                ],
+                { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+            );
+
+            anim.onfinish = () => {
+                clone.remove();
+                card.style.opacity = "1";
+                card.classList.add("just-landed");
+            };
+        } else {
+            card.classList.add("just-landed");
+        }
+    }
+
+    function scheduleNext() {
+        clearTimeout(timerId);
+        if (!isPlaying) return;
+
+        if (stepIndex >= sprintSteps.length) {
+            // Pause briefly at 4/4 Done before replaying the sprint loop
+            timerId = setTimeout(() => {
+                if (!isPlaying) return;
+                resetBoard();
+                timerId = setTimeout(runStep, 1200);
+            }, 4200);
+            return;
+        }
+
+        timerId = setTimeout(runStep, 1650);
+    }
+
+    function runStep() {
+        if (!isPlaying || stepIndex >= sprintSteps.length) return;
+        animateMove(sprintSteps[stepIndex]);
+        stepIndex++;
+        scheduleNext();
+    }
+
+    if (playBtn) {
+        playBtn.addEventListener("click", () => {
+            isPlaying = !isPlaying;
+            playBtn.textContent = isPlaying ? "❚❚ Pause Flow" : "▶ Play Flow";
+            if (isPlaying) {
+                scheduleNext();
+            } else {
+                clearTimeout(timerId);
+            }
+        });
+    }
+
+    if (replayBtn) {
+        replayBtn.addEventListener("click", () => {
+            resetBoard();
+            isPlaying = true;
+            if (playBtn) playBtn.textContent = "❚❚ Pause Flow";
+            timerId = setTimeout(runStep, 800);
+        });
+    }
+
+    jiraFilterBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
-            const filter = btn.getAttribute("data-filter");
-            filterButtons.forEach((b) => b.classList.remove("active"));
+            jiraFilterBtns.forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
-
-            bugCards.forEach((card) => {
-                const status = card.getAttribute("data-status");
-                const severity = card.getAttribute("data-severity");
-                const show =
-                    filter === "all" ||
-                    filter === status ||
-                    filter === severity;
-                card.classList.toggle("is-hidden", !show);
-            });
+            applyFilter(btn.getAttribute("data-filter") || "all");
         });
     });
+
+    // Initialize board in To Do
+    resetBoard();
+
+    // Start animating automatically when the board scrolls into view
+    const boardObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting && !hasStarted) {
+                hasStarted = true;
+                scheduleNext();
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.25 });
+
+    boardObserver.observe(jiraBoard);
 }
 
 // =========================================================
