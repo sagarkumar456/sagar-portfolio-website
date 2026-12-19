@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sagarkumar456.github.io/sagar-portfolio-website/sitemap.xml
