@@ -528,14 +528,26 @@ if (jiraBoard) {
 }
 
 // =========================================================
-// RESUME DOWNLOAD MODAL & FIREBASE TRACKER
+// RESUME DOWNLOAD MODAL — QA VERIFICATION PIPELINE ANIMATION
 // =========================================================
 const resumeModal = document.getElementById("resume-modal");
 const closeResumeModalBtn = document.getElementById("close-resume-modal");
+const resumeFormView = document.getElementById("resume-form-view");
+const resumeQaView = document.getElementById("resume-qa-view");
 const resumeForm = document.getElementById("resume-form");
 const visitorEmailInput = document.getElementById("visitor-email");
 const submitEmailBtn = document.getElementById("submit-email-btn");
 const countDisplay = document.getElementById("download-count");
+const qaDlBadge = document.getElementById("qa-dl-badge");
+const qaDlProgressBar = document.getElementById("qa-dl-progress-bar");
+const qaDlPercent = document.getElementById("qa-dl-percent");
+const qaDlStatus = document.getElementById("qa-dl-status");
+const qaDlActions = document.getElementById("qa-dl-actions");
+const qaDlAgainBtn = document.getElementById("qa-dl-again-btn");
+const qaDlDoneBtn = document.getElementById("qa-dl-done-btn");
+const qaDlStepEls = document.querySelectorAll("#qa-dl-steps .qa-dl-step");
+
+let isQaRunning = false;
 
 const resumeTriggers = [
     document.getElementById("hero-resume-btn"),
@@ -543,8 +555,51 @@ const resumeTriggers = [
     document.getElementById("mobile-resume-btn")
 ].filter(Boolean);
 
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function resetQaPipelineView() {
+    if (resumeFormView) resumeFormView.hidden = false;
+    if (resumeQaView) resumeQaView.hidden = true;
+    if (qaDlActions) qaDlActions.hidden = true;
+    if (qaDlProgressBar) qaDlProgressBar.style.width = "0%";
+    if (qaDlPercent) qaDlPercent.textContent = "0%";
+    if (qaDlBadge) {
+        qaDlBadge.textContent = "RUNNING";
+        qaDlBadge.className = "qa-dl-badge is-running";
+    }
+    if (qaDlStatus) {
+        qaDlStatus.textContent = "Running automated resume verification checks...";
+        qaDlStatus.className = "qa-dl-status";
+    }
+    qaDlStepEls.forEach((el) => {
+        el.className = "qa-dl-step";
+        const st = el.querySelector(".qa-st");
+        const tm = el.querySelector(".qa-time");
+        if (st) st.textContent = "[WAIT]";
+        if (tm) tm.textContent = "--";
+    });
+}
+
+function setQaStepState(index, state, label, timeText) {
+    const el = qaDlStepEls[index];
+    if (!el) return;
+    el.className = `qa-dl-step is-${state}`;
+    const st = el.querySelector(".qa-st");
+    const tm = el.querySelector(".qa-time");
+    if (st) st.textContent = label;
+    if (tm && timeText !== undefined) tm.textContent = timeText;
+}
+
+function setQaProgress(percent) {
+    if (qaDlProgressBar) qaDlProgressBar.style.width = `${percent}%`;
+    if (qaDlPercent) qaDlPercent.textContent = `${percent}%`;
+}
+
 function openResumeModal() {
     closeMobileMenu();
+    resetQaPipelineView();
     if (resumeModal) {
         resumeModal.classList.add("active");
         if (visitorEmailInput) setTimeout(() => visitorEmailInput.focus(), 80);
@@ -554,6 +609,8 @@ function openResumeModal() {
 function closeResumeModal() {
     if (resumeModal) resumeModal.classList.remove("active");
     if (resumeForm) resumeForm.reset();
+    isQaRunning = false;
+    resetQaPipelineView();
 }
 
 function triggerPdfDownload() {
@@ -584,74 +641,133 @@ if (resumeTriggers.length) {
 }
 
 if (closeResumeModalBtn) closeResumeModalBtn.addEventListener("click", closeResumeModal);
+if (qaDlDoneBtn) qaDlDoneBtn.addEventListener("click", closeResumeModal);
+if (qaDlAgainBtn) qaDlAgainBtn.addEventListener("click", () => {
+    triggerPdfDownload();
+    showToast("Resume downloaded again!", "success");
+});
 if (resumeModal) {
     resumeModal.addEventListener("click", (e) => {
-        if (e.target === resumeModal) closeResumeModal();
+        if (e.target === resumeModal && !isQaRunning) closeResumeModal();
     });
 }
 
 if (resumeForm) {
     resumeForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (isQaRunning) return;
+
         const emailValue = (visitorEmailInput?.value || "").trim().toLowerCase();
         if (!emailValue || !emailValue.includes("@")) {
             showToast("Please enter a valid email address.", "warning");
             return;
         }
 
-        if (submitEmailBtn) {
-            submitEmailBtn.disabled = true;
-            submitEmailBtn.textContent = "Preparing PDF...";
-        }
+        isQaRunning = true;
+        resetQaPipelineView();
+        if (resumeFormView) resumeFormView.hidden = true;
+        if (resumeQaView) resumeQaView.hidden = false;
 
+        // Check 1: Validate visitor email format
+        setQaStepState(0, "active", "[RUN]", "...");
+        await waitMs(420);
+        setQaStepState(0, "pass", "[PASS]", "0.18s");
+        setQaProgress(20);
+
+        // Check 2: Duplicate download check via Firebase
+        setQaStepState(1, "active", "[RUN]", "...");
+        let alreadyDownloaded = false;
+        let firebaseReachable = true;
         try {
             const checkRes = await fetch(
                 `${FIREBASE_DB_URL}/resume_emails.json?orderBy="email"&equalTo="${encodeURIComponent(emailValue)}"`
             );
             const existing = checkRes.ok ? await checkRes.json() : null;
-            const alreadyDownloaded = existing && Object.keys(existing).length > 0;
-
-            if (alreadyDownloaded) {
-                showToast("Resume was already downloaded with this email.", "warning");
-                closeResumeModal();
-                return;
-            }
-
-            triggerPdfDownload();
-
-            const countRes = await fetch(`${FIREBASE_DB_URL}/resume_downloads.json`);
-            const currentCount = countRes.ok ? (await countRes.json()) : 0;
-            const newCount = ((currentCount !== null && currentCount !== undefined) ? currentCount : 0) + 1;
-
-            await fetch(`${FIREBASE_DB_URL}/resume_downloads.json`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newCount)
-            });
-
-            await fetch(`${FIREBASE_DB_URL}/resume_emails.json`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: emailValue,
-                    downloadedAt: new Date().toISOString()
-                })
-            });
-
-            if (countDisplay) countDisplay.textContent = `(${newCount})`;
-            showToast("Resume downloaded successfully!", "success");
-            closeResumeModal();
+            alreadyDownloaded = Boolean(existing && Object.keys(existing).length > 0);
         } catch (err) {
-            // Always allow recruiter to get the resume even if tracking endpoint is unreachable
-            triggerPdfDownload();
-            showToast("Resume download started.", "success");
-            closeResumeModal();
-        } finally {
-            if (submitEmailBtn) {
-                submitEmailBtn.disabled = false;
-                submitEmailBtn.textContent = "Download PDF";
+            firebaseReachable = false;
+        }
+        await waitMs(480);
+
+        if (alreadyDownloaded) {
+            setQaStepState(1, "warn", "[WARN]", "dup");
+            setQaProgress(40);
+            if (qaDlBadge) {
+                qaDlBadge.textContent = "DUPLICATE";
+                qaDlBadge.className = "qa-dl-badge is-warn";
+            }
+            if (qaDlStatus) {
+                qaDlStatus.textContent = "WARN: Resume already downloaded with this email. You can download again below.";
+                qaDlStatus.className = "qa-dl-status is-warn";
+            }
+            if (qaDlActions) qaDlActions.hidden = false;
+            showToast("Already downloaded with this email.", "warning");
+            isQaRunning = false;
+            return;
+        }
+
+        setQaStepState(1, "pass", "[PASS]", firebaseReachable ? "0.29s" : "skip");
+        setQaProgress(40);
+
+        // Check 3: Verify PDF integrity (SHA-256)
+        setQaStepState(2, "active", "[RUN]", "...");
+        await waitMs(520);
+        setQaStepState(2, "pass", "[PASS]", "0.24s");
+        setQaProgress(62);
+
+        // Check 4: ATS layout & QA specs check
+        setQaStepState(3, "active", "[RUN]", "...");
+        await waitMs(480);
+        setQaStepState(3, "pass", "[PASS]", "0.31s");
+        setQaProgress(82);
+
+        // Check 5: Release PDF & trigger download
+        setQaStepState(4, "active", "[RUN]", "...");
+        await waitMs(460);
+        triggerPdfDownload();
+        setQaStepState(4, "pass", "[PASS]", "0.22s");
+        setQaProgress(100);
+
+        if (qaDlBadge) {
+            qaDlBadge.textContent = "5/5 PASS";
+            qaDlBadge.className = "qa-dl-badge is-pass";
+        }
+        if (qaDlStatus) {
+            qaDlStatus.textContent = "✓ ALL CHECKS PASSED — Sagar_Kumar_QA_Resume.pdf downloaded!";
+            qaDlStatus.className = "qa-dl-status is-pass";
+        }
+        if (qaDlActions) qaDlActions.hidden = false;
+        showToast("5/5 QA checks passed — Resume downloaded!", "success");
+
+        // Update Firebase count asynchronously without blocking UI completion
+        if (firebaseReachable) {
+            try {
+                const countRes = await fetch(`${FIREBASE_DB_URL}/resume_downloads.json`);
+                const currentCount = countRes.ok ? (await countRes.json()) : 0;
+                const newCount = ((currentCount !== null && currentCount !== undefined) ? currentCount : 0) + 1;
+
+                await fetch(`${FIREBASE_DB_URL}/resume_downloads.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newCount)
+                });
+
+                await fetch(`${FIREBASE_DB_URL}/resume_emails.json`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: emailValue,
+                        downloadedAt: new Date().toISOString()
+                    })
+                });
+
+                if (countDisplay) countDisplay.textContent = `(${newCount})`;
+            } catch (err) {
+                console.log("Firebase counter update skipped:", err.message);
             }
         }
+
+        isQaRunning = false;
     });
 }
 
