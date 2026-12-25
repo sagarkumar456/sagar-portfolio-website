@@ -935,12 +935,239 @@ if (googleAuthBtn) {
 }
 
 // =========================================================
-// ELARA AI CHATBOT
+// ELARA AI CHATBOT (Memory + Natural Pacing + Voice)
 // =========================================================
 const chatContainer = document.getElementById("chat-container");
 const chatToggleBtn = document.getElementById("chat-toggle-btn");
 const chatBox = document.getElementById("chat-box");
 const userInput = document.getElementById("user-input");
+const sendChatBtn = document.getElementById("send-chat-btn");
+const micChatBtn = document.getElementById("mic-chat-btn");
+const voiceToggleBtn = document.getElementById("voice-toggle-btn");
+const chatStatusText = document.getElementById("chat-status-text");
+
+const ELARA_STORAGE_KEY = "elara_chat_history_v1";
+const ELARA_VOICE_KEY = "elara_voice_enabled_v1";
+const ELARA_MAX_HISTORY_SEND = 12;
+const ELARA_MAX_HISTORY_STORE = 30;
+const ELARA_WELCOME_MSG = "Hey! I'm Elara, Sagar's personal AI assistant. Chat in English or Hinglish — ask about Sagar's work or give me any task (writing, test cases, code, ideas, anything). What's up?";
+
+let chatHistory = [];
+let isSendingChat = false;
+let voiceEnabled = false;
+let speechRecognition = null;
+let isListening = false;
+
+function loadChatState() {
+    try {
+        const saved = sessionStorage.getItem(ELARA_STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+                chatHistory = parsed.filter(
+                    (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"
+                ).slice(-ELARA_MAX_HISTORY_STORE);
+            }
+        }
+        voiceEnabled = localStorage.getItem(ELARA_VOICE_KEY) === "true";
+    } catch (err) {
+        chatHistory = [];
+    }
+
+    if (voiceToggleBtn) {
+        voiceToggleBtn.classList.toggle("active", voiceEnabled);
+        voiceToggleBtn.setAttribute("aria-pressed", String(voiceEnabled));
+    }
+
+    if (chatBox && chatHistory.length > 0) {
+        chatBox.innerHTML = "";
+        appendMessage(ELARA_WELCOME_MSG, "bot");
+        chatHistory.forEach((m) => appendMessage(m.content, m.role === "user" ? "user" : "bot"));
+    }
+}
+
+function saveChatHistory() {
+    try {
+        sessionStorage.setItem(ELARA_STORAGE_KEY, JSON.stringify(chatHistory.slice(-ELARA_MAX_HISTORY_STORE)));
+    } catch (err) {
+        // Ignore storage quota errors
+    }
+}
+
+function setChatStatus(text) {
+    if (chatStatusText) chatStatusText.textContent = text;
+}
+
+function stopSpeaking() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function pickFemaleVoice(text) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+
+    const hasDevanagari = /[\u0900-\u097F]/.test(text);
+    const preferredNames = hasDevanagari
+        ? ["Google हिन्दी", "Lekha", "Neerja", "Heera", "Swara"]
+        : [
+            "Microsoft Neerja",
+            "Google UK English Female",
+            "Samantha",
+            "Veena",
+            "Tessa",
+            "Karen",
+            "Moira",
+            "Victoria",
+            "Microsoft Zira",
+            "Google US English"
+        ];
+
+    for (const name of preferredNames) {
+        const match = voices.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
+        if (match) return match;
+    }
+
+    const langPrefix = hasDevanagari ? "hi" : "en";
+    const femaleHint = voices.find(
+        (v) => v.lang.toLowerCase().startsWith(langPrefix) && /female|woman|girl|samantha|zira|neerja|heera|swara/i.test(v.name)
+    );
+    if (femaleHint) return femaleHint;
+
+    return voices.find((v) => v.lang.toLowerCase().startsWith("en-in"))
+        || voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix))
+        || voices[0];
+}
+
+function speakText(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window) || !text) return;
+    stopSpeaking();
+
+    const cleanText = text
+        .replace(/https?:\/\/\S+/g, "link")
+        .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+/gu, "")
+        .replace(/[*_`#]+/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    if (!cleanText) return;
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const chosenVoice = pickFemaleVoice(cleanText);
+    if (chosenVoice) {
+        utterance.voice = chosenVoice;
+        utterance.lang = chosenVoice.lang;
+    } else {
+        utterance.lang = /[\u0900-\u097F]/.test(cleanText) ? "hi-IN" : "en-IN";
+    }
+    utterance.rate = 1.02;
+    utterance.pitch = 1.08;
+    window.speechSynthesis.speak(utterance);
+}
+
+function toggleVoiceOutput() {
+    if (!("speechSynthesis" in window)) {
+        showToast("Voice output isn't supported in this browser.", "error");
+        return;
+    }
+    voiceEnabled = !voiceEnabled;
+    try {
+        localStorage.setItem(ELARA_VOICE_KEY, String(voiceEnabled));
+    } catch (err) {
+        // Ignore storage errors
+    }
+    if (voiceToggleBtn) {
+        voiceToggleBtn.classList.toggle("active", voiceEnabled);
+        voiceToggleBtn.setAttribute("aria-pressed", String(voiceEnabled));
+        voiceToggleBtn.title = voiceEnabled ? "Mute Elara's voice" : "Turn on Elara's voice";
+    }
+    if (!voiceEnabled) {
+        stopSpeaking();
+    } else {
+        showToast("Elara's voice is on", "success");
+    }
+}
+
+function setupVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!micChatBtn) return;
+    if (!SpeechRecognition) {
+        micChatBtn.style.display = "none";
+        return;
+    }
+
+    speechRecognition = new SpeechRecognition();
+    speechRecognition.lang = "en-IN";
+    speechRecognition.interimResults = true;
+    speechRecognition.continuous = false;
+
+    speechRecognition.onstart = () => {
+        isListening = true;
+        micChatBtn.classList.add("listening");
+        setChatStatus("Listening...");
+    };
+
+    speechRecognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        if (userInput) userInput.value = transcript;
+
+        if (event.results[event.results.length - 1].isFinal) {
+            const finalText = transcript.trim();
+            if (finalText) {
+                setTimeout(() => sendMessage(), 120);
+            }
+        }
+    };
+
+    speechRecognition.onerror = () => {
+        isListening = false;
+        micChatBtn.classList.remove("listening");
+        setChatStatus("Personal AI assistant · Online");
+        showToast("Couldn't hear you clearly. Try again or type.", "error");
+    };
+
+    speechRecognition.onend = () => {
+        isListening = false;
+        micChatBtn.classList.remove("listening");
+        setChatStatus("Personal AI assistant · Online");
+    };
+}
+
+function toggleVoiceInput() {
+    if (!speechRecognition) {
+        showToast("Voice input isn't supported in this browser.", "error");
+        return;
+    }
+    stopSpeaking();
+    if (isListening) {
+        speechRecognition.stop();
+    } else {
+        try {
+            speechRecognition.start();
+        } catch (err) {
+            // Already running
+        }
+    }
+}
+
+function clearChatHistory() {
+    chatHistory = [];
+    stopSpeaking();
+    try {
+        sessionStorage.removeItem(ELARA_STORAGE_KEY);
+    } catch (err) {
+        // Ignore storage errors
+    }
+    if (chatBox) {
+        chatBox.innerHTML = "";
+        appendMessage(ELARA_WELCOME_MSG, "bot");
+    }
+    showToast("Chat cleared", "success");
+}
 
 function toggleChat(forceOpen) {
     if (!chatContainer || !chatToggleBtn) return;
@@ -951,7 +1178,10 @@ function toggleChat(forceOpen) {
     chatContainer.classList.toggle("open", shouldOpen);
     chatToggleBtn.style.display = shouldOpen ? "none" : "inline-flex";
 
-    if (shouldOpen && userInput) {
+    if (!shouldOpen) {
+        stopSpeaking();
+        if (isListening && speechRecognition) speechRecognition.stop();
+    } else if (userInput) {
         setTimeout(() => userInput.focus(), 80);
     }
 }
@@ -976,27 +1206,74 @@ function showTypingIndicator() {
     return div;
 }
 
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function sendMessage() {
-    if (!userInput) return;
+    if (!userInput || isSendingChat) return;
     const message = userInput.value.trim();
     if (!message) return;
 
+    isSendingChat = true;
+    if (sendChatBtn) sendChatBtn.disabled = true;
+    stopSpeaking();
+
+    const historyToSend = chatHistory.slice(-ELARA_MAX_HISTORY_SEND);
     appendMessage(message, "user");
+    chatHistory.push({ role: "user", content: message });
+    saveChatHistory();
+
     userInput.value = "";
     const typing = showTypingIndicator();
+    setChatStatus("Typing...");
+    const startTime = Date.now();
 
     try {
         const res = await fetch(CHAT_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message })
+            body: JSON.stringify({ message, history: historyToSend })
         });
-        const data = await res.json();
+        let data = {};
+        try {
+            data = await res.json();
+        } catch (parseErr) {
+            data = {};
+        }
+
+        if (res.status === 429) {
+            if (typing) typing.remove();
+            appendMessage(data.reply || "Whoa, slow down a bit! Wait a few seconds and message me again. 😅", "bot");
+            return;
+        }
+        if (res.status === 403) {
+            if (typing) typing.remove();
+            appendMessage("Access to Elara is only allowed from Sagar's official portfolio website.", "bot");
+            return;
+        }
+        const reply = (data && data.reply) ? data.reply : "Sorry, I couldn't generate a response right now.";
+
+        // Natural human-like pacing so replies don't pop instantly
+        const targetDelay = Math.min(950, Math.max(380, reply.length * 3.5));
+        const elapsed = Date.now() - startTime;
+        if (elapsed < targetDelay) {
+            await waitMs(targetDelay - elapsed);
+        }
+
         if (typing) typing.remove();
-        appendMessage(data.reply || "Sorry, I couldn't generate a response.", "bot");
+        appendMessage(reply, "bot");
+        chatHistory.push({ role: "assistant", content: reply });
+        saveChatHistory();
+        speakText(reply);
     } catch (err) {
         if (typing) typing.remove();
-        appendMessage("Elara is temporarily unavailable. Please email skdas1641999@gmail.com directly.", "bot");
+        appendMessage("Oops, I'm temporarily unavailable. Try again in a moment or email skdas1641999@gmail.com directly.", "bot");
+    } finally {
+        isSendingChat = false;
+        if (sendChatBtn) sendChatBtn.disabled = false;
+        setChatStatus("Personal AI assistant · Online");
+        if (userInput) userInput.focus();
     }
 }
 
@@ -1019,6 +1296,14 @@ if (userInput) {
         }
     });
 }
+
+if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+    window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+    };
+}
+loadChatState();
+setupVoiceInput();
 
 // Escape closes open modals, menu, or chat
 document.addEventListener("keydown", (e) => {

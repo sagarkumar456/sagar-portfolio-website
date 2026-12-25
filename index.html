@@ -805,25 +805,37 @@
                 <div class="chat-avatar">E</div>
                 <div>
                     <div class="chat-name">Elara</div>
-                    <div class="chat-status">Portfolio assistant · Online</div>
+                    <div class="chat-status" id="chat-status-text">Personal AI assistant · Online</div>
                 </div>
             </div>
-            <button type="button" class="chat-close" onclick="toggleChat()" aria-label="Close Chat">&times;</button>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-icon-btn" id="voice-toggle-btn" onclick="toggleVoiceOutput()" aria-label="Toggle Elara voice reply" aria-pressed="false" title="Turn on Elara's voice">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </button>
+                <button type="button" class="chat-icon-btn" id="clear-chat-btn" onclick="clearChatHistory()" aria-label="Clear chat history" title="Clear chat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+                <button type="button" class="chat-close" onclick="toggleChat()" aria-label="Close Chat">&times;</button>
+            </div>
         </div>
 
         <div class="chat-box" id="chat-box">
-            <div class="message bot-message">Hi there! I'm Elara, Sagar's assistant. Ask me about his experience, tools, projects, or how to reach him.</div>
+            <div class="message bot-message">Hey! I'm Elara, Sagar's personal AI assistant. Chat in English or Hinglish — ask about Sagar's work or give me any task (writing, test cases, code, ideas, anything). What's up?</div>
         </div>
 
         <div class="quick-prompts">
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('What are Sagar\'s skills?')">Skills</button>
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('Tell me about his experience')">Experience</button>
-            <button type="button" class="chip-btn" onclick="sendQuickPrompt('What projects has he tested?')">Projects</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('Write a professional email to request a QA interview')">Draft Email</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('Write 5 test cases for a login page')">Test Cases</button>
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('How can I contact Sagar?')">Contact</button>
         </div>
 
         <div class="input-area">
-            <input type="text" id="user-input" placeholder="Ask about skills, projects..." aria-label="Chat message">
+            <input type="text" id="user-input" placeholder="Ask anything or give me a task..." aria-label="Chat message">
+            <button type="button" class="mic-btn" id="mic-chat-btn" onclick="toggleVoiceInput()" aria-label="Speak message" title="Voice input">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
             <button type="button" id="send-chat-btn" onclick="sendMessage()" aria-label="Send message">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
