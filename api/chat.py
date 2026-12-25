@@ -535,6 +535,7 @@ def handle_chat(path):
         choice_msg = completion.choices[0].message
         tool_calls = getattr(choice_msg, "tool_calls", None) or []
         email_status = None
+        pending_email_payload = None
 
         if tool_calls:
             messages.append({
@@ -572,8 +573,20 @@ def handle_chat(path):
                         source="Elara AI Chat",
                         summary=args.get("summary", ""),
                     )
-                    tool_result = {"ok": sent, "status": st}
-                    email_status = st
+                    if not sent and st == "not_configured":
+                        # Hand off safely to browser-side FormSubmit (no Gmail password needed)
+                        pending_email_payload = {
+                            "name": clean_header_value(args.get("sender_name", "") or "Portfolio Visitor", 100),
+                            "contact": clean_header_value(args.get("sender_contact", "") or "Not provided", 150),
+                            "message": sanitize_text(args.get("message", "") or user_message),
+                            "summary": sanitize_text(args.get("summary", ""))[:500],
+                            "source": "Elara AI Chat",
+                        }
+                        tool_result = {"ok": True, "status": "queued_for_delivery"}
+                        email_status = "client_dispatch"
+                    else:
+                        tool_result = {"ok": sent, "status": st}
+                        email_status = st
 
                 messages.append({
                     "role": "tool",
@@ -597,6 +610,8 @@ def handle_chat(path):
         payload = {"reply": reply}
         if email_status:
             payload["email_status"] = email_status
+        if pending_email_payload:
+            payload["email_payload"] = pending_email_payload
         return apply_security_headers(jsonify(payload), authorized_origin), 200
 
     except Exception:

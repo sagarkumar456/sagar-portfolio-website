@@ -1267,6 +1267,23 @@ async function sendMessage() {
         saveChatHistory();
         if (data && data.email_status === "sent") {
             showToast("Message emailed to Sagar!", "success");
+        } else if (data && data.email_status === "client_dispatch" && data.email_payload) {
+            const p = data.email_payload;
+            sendViaFormSubmit(p.name, p.contact, p.message, p.source || "Elara AI Chat", p.summary || "")
+                .then((res) => {
+                    if (res.sent) {
+                        showToast("Message emailed to Sagar!", "success");
+                    } else if (res.needsActivation) {
+                        showToast("Activation link sent to Sagar's email (one-time).", "warning");
+                    } else {
+                        appendMailtoFallback(
+                            "Couldn't auto-deliver that message — tap below to email Sagar directly.",
+                            p.name,
+                            p.contact,
+                            p.message
+                        );
+                    }
+                });
         }
         speakText(reply);
     } catch (err) {
@@ -1310,7 +1327,46 @@ setupVoiceInput();
 
 // =========================================================
 // INLINE "DROP A MESSAGE" FORM INSIDE ELARA CHAT
+// Password-free delivery via FormSubmit (auto-fallback)
 // =========================================================
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/skdas1641999@gmail.com";
+
+async function sendViaFormSubmit(name, contact, message, source = "Portfolio Chat", summary = "") {
+    try {
+        const body = {
+            Name: name || "Portfolio Visitor",
+            Contact: contact || "Not provided",
+            Source: source,
+            Message: message,
+            _subject: `[Portfolio] Message from ${name || "Visitor"} via ${source}`,
+            _template: "table",
+            _captcha: "false"
+        };
+        if (summary) body.Context = summary;
+
+        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        const msg = String(data.message || "").toLowerCase();
+
+        if (data.success === true || data.success === "true") {
+            return { sent: true, needsActivation: false };
+        }
+        if (msg.includes("activation") || msg.includes("confirm")) {
+            return { sent: false, needsActivation: true };
+        }
+        return { sent: false, needsActivation: false };
+    } catch (err) {
+        return { sent: false, needsActivation: false };
+    }
+}
+
 const chatContactForm = document.getElementById("chat-contact-form");
 const chatContactClose = document.getElementById("chat-contact-close");
 const chatContactName = document.getElementById("chat-contact-name");
@@ -1369,27 +1425,44 @@ if (chatContactForm) {
         }
 
         try {
-            const res = await fetch(CHAT_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "contact", name, contact, message: msg })
-            });
-            const data = await res.json().catch(() => ({}));
+            // Try password-free FormSubmit first (works from browser with zero API keys/passwords)
+            const fsResult = await sendViaFormSubmit(name, contact, msg, "Portfolio Chat — Drop a Message");
 
-            if (res.ok && data.ok) {
+            if (fsResult.sent) {
                 appendMessage(`Message sent to Sagar from ${name || "you"} (${contact}).`, "user");
-                appendMessage(data.reply || "Done! Your message has been emailed to Sagar.", "bot");
+                appendMessage("Done! Your message has been emailed straight to Sagar. He'll reply soon.", "bot");
                 showToast("Message emailed to Sagar!", "success");
                 chatContactForm.reset();
                 closeChatContactForm();
-            } else {
-                appendMailtoFallback(
-                    data.reply || "Couldn't forward automatically — tap below to email Sagar directly.",
-                    name,
-                    contact,
-                    msg
-                );
+            } else if (fsResult.needsActivation) {
+                appendMessage("First-time setup: an activation email was sent to Sagar (skdas1641999@gmail.com). Once he clicks Activate, messages arrive automatically!", "bot");
+                appendMailtoFallback("In the meantime, you can also email him directly:", name, contact, msg);
+                showToast("One-time activation link sent to Sagar's email.", "warning");
+                chatContactForm.reset();
                 closeChatContactForm();
+            } else {
+                // Fallback to backend endpoint if server SMTP is configured
+                const res = await fetch(CHAT_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "contact", name, contact, message: msg })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok) {
+                    appendMessage(`Message sent to Sagar from ${name || "you"} (${contact}).`, "user");
+                    appendMessage(data.reply || "Done! Your message has been emailed to Sagar.", "bot");
+                    showToast("Message emailed to Sagar!", "success");
+                    chatContactForm.reset();
+                    closeChatContactForm();
+                } else {
+                    appendMailtoFallback(
+                        data.reply || "Couldn't forward automatically — tap below to email Sagar directly.",
+                        name,
+                        contact,
+                        msg
+                    );
+                    closeChatContactForm();
+                }
             }
         } catch (err) {
             appendMailtoFallback(
