@@ -106,11 +106,11 @@ if (navAnchors.length && trackedSections.length) {
 // TYPEWRITER EFFECT
 // =========================================================
 const typewriterPhrases = [
-    "Hunting bugs before they reach users.",
-    "Building scalable Playwright + Python POM suites.",
-    "Validating REST APIs with Postman & SQL.",
-    "Automating regression runs via Jenkins CI/CD.",
-    "Have questions? Ask Elara AI!"
+    "testing GPS & dashcam apps for 200K+ drivers.",
+    "automating flows with Playwright & Python POM.",
+    "validating REST APIs in Postman and SQL.",
+    "keeping CI/CD regression suites green in Jenkins.",
+    "open to QA & Automation opportunities in Noida / Remote."
 ];
 
 const typewriterEl = document.getElementById("typewriter");
@@ -169,6 +169,36 @@ if (revealElements.length) {
 }
 
 // =========================================================
+// ONE-CLICK COPY EMAIL (RECRUITER CONVENIENCE)
+// =========================================================
+const copyEmailBtn = document.getElementById("copy-email-btn");
+if (copyEmailBtn) {
+    const defaultLabel = copyEmailBtn.innerHTML;
+    copyEmailBtn.addEventListener("click", async () => {
+        const email = "skdas1641999@gmail.com";
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(email);
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = email;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+            }
+            copyEmailBtn.textContent = "Copied email!";
+            showToast(`Copied: ${email}`, "success");
+            setTimeout(() => { copyEmailBtn.innerHTML = defaultLabel; }, 2200);
+        } catch (err) {
+            showToast(`Email: ${email}`, "success");
+        }
+    });
+}
+
+// =========================================================
 // HERO INTERACTIVE TEST SUITE RE-RUN
 // =========================================================
 const rerunSuiteBtn = document.getElementById("rerun-suite-btn");
@@ -203,7 +233,7 @@ if (rerunSuiteBtn) {
                 const time = row.querySelector(".test-time");
                 if (status) {
                     status.textContent = "PASS";
-                    status.style.color = "#10b981";
+                    status.style.color = "#4ade80";
                 }
                 if (time) {
                     time.textContent = `${(0.32 + Math.random() * 1.15).toFixed(2)}s`;
@@ -214,9 +244,9 @@ if (rerunSuiteBtn) {
                     rerunSuiteBtn.textContent = "Re-run";
                     if (badge) {
                         badge.textContent = "ALL PASSING";
-                        badge.style.color = "#34d399";
-                        badge.style.borderColor = "rgba(16, 185, 129, 0.35)";
-                        badge.style.background = "rgba(16, 185, 129, 0.14)";
+                        badge.style.color = "#4ade80";
+                        badge.style.borderColor = "rgba(74, 222, 128, 0.35)";
+                        badge.style.background = "rgba(74, 222, 128, 0.14)";
                     }
                     showToast("Playwright suite completed: 5/5 passed.", "success");
                 }
