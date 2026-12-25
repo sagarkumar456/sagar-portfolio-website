@@ -1169,6 +1169,52 @@ function clearChatHistory() {
     showToast("Chat cleared", "success");
 }
 
+let lockedScrollY = 0;
+
+function isMobileChatViewport() {
+    return window.matchMedia("(max-width: 640px)").matches;
+}
+
+function syncChatVisualViewport() {
+    if (!chatContainer || !chatContainer.classList.contains("open")) return;
+    if (!isMobileChatViewport()) {
+        chatContainer.style.height = "";
+        chatContainer.style.top = "";
+        return;
+    }
+    if (window.visualViewport) {
+        const vv = window.visualViewport;
+        chatContainer.style.height = `${vv.height}px`;
+        chatContainer.style.top = `${vv.offsetTop}px`;
+    } else {
+        chatContainer.style.height = "100dvh";
+        chatContainer.style.top = "0px";
+    }
+    if (chatBox) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+
+function lockMobileBodyScroll(lock) {
+    if (lock && isMobileChatViewport()) {
+        if (!document.body.classList.contains("chat-open-mobile")) {
+            lockedScrollY = window.scrollY || 0;
+            document.body.style.top = `-${lockedScrollY}px`;
+            document.body.classList.add("chat-open-mobile");
+        }
+    } else if (document.body.classList.contains("chat-open-mobile")) {
+        document.body.classList.remove("chat-open-mobile");
+        document.body.style.top = "";
+        window.scrollTo(0, lockedScrollY);
+    }
+}
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncChatVisualViewport);
+    window.visualViewport.addEventListener("scroll", syncChatVisualViewport);
+}
+window.addEventListener("resize", syncChatVisualViewport);
+
 function toggleChat(forceOpen) {
     if (!chatContainer || !chatToggleBtn) return;
     const shouldOpen = typeof forceOpen === "boolean"
@@ -1177,12 +1223,21 @@ function toggleChat(forceOpen) {
 
     chatContainer.classList.toggle("open", shouldOpen);
     chatToggleBtn.style.display = shouldOpen ? "none" : "inline-flex";
+    lockMobileBodyScroll(shouldOpen);
 
     if (!shouldOpen) {
+        chatContainer.style.height = "";
+        chatContainer.style.top = "";
         stopSpeaking();
         if (isListening && speechRecognition) speechRecognition.stop();
-    } else if (userInput) {
-        setTimeout(() => userInput.focus(), 80);
+    } else {
+        syncChatVisualViewport();
+        if (userInput && !isMobileChatViewport()) {
+            setTimeout(() => userInput.focus(), 80);
+        }
+        if (chatBox) {
+            setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 60);
+        }
     }
 }
 
@@ -1377,7 +1432,10 @@ const chatContactSubmit = document.getElementById("chat-contact-submit");
 function openChatContactForm() {
     if (!chatContactForm) return;
     chatContactForm.hidden = false;
-    if (chatContactName) setTimeout(() => chatContactName.focus(), 50);
+    syncChatVisualViewport();
+    if (chatContactName && !isMobileChatViewport()) {
+        setTimeout(() => chatContactName.focus(), 50);
+    }
 }
 
 function closeChatContactForm() {
