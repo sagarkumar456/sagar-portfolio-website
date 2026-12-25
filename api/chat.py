@@ -1,7 +1,12 @@
+import json
 import os
 import re
+import smtplib
+import ssl
 import time
+import urllib.request
 from collections import defaultdict, deque
+from email.message import EmailMessage
 from urllib.parse import urlparse
 
 from flask import Flask, request, jsonify
@@ -20,11 +25,16 @@ MAX_HISTORY_MESSAGES = 12
 MAX_MESSAGE_CHARS = 1500
 RATE_LIMIT_MINUTE = 15   # max requests per IP per 60s
 RATE_LIMIT_HOUR = 60     # max requests per IP per 3600s
+EMAIL_RATE_LIMIT_HOUR = 3  # max forwarded emails per IP per 3600s
+
+DEFAULT_OWNER_EMAIL = "skdas1641999@gmail.com"
 
 # In-memory per-instance rate-limit windows
 _RATE_LOG_MINUTE = defaultdict(deque)
 _RATE_LOG_HOUR = defaultdict(deque)
+_EMAIL_RATE_LOG_HOUR = defaultdict(deque)
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 SYSTEM_PROMPT = """You are Elara, Sagar's personal AI assistant on his portfolio website.
 
@@ -86,7 +96,13 @@ HOW TO RESPOND (CONVERSATION & TASKS):
 BOUNDARIES & SPECIAL RULES:
 - Name recognition: "Sagar", "Sagar Kumar", and "SK" all refer to the engineer whose portfolio this is.
 - Boss question: If asked if Sagar/SK is your boss, proudly confirm it in your own natural words (e.g., "Yes, Sagar is my boss!").
-- Phone number requests: Politely let them know a direct phone number isn't publicly available right now. Offer to take their email/number or point them to the "Drop a Message" section on the website.
+- Phone number requests: Politely let them know a direct phone number isn't publicly available right now. Offer to pass their email/number and message directly to Sagar right here via email!
+- Forwarding / dropping a message to Sagar: You have a real tool called `send_message_to_sagar` that emails Sagar's inbox directly!
+  - If a user wants to send a message, schedule a call/interview, hire Sagar, share their contact details, or says things like "Sagar ko bol do...", "pass this message", "drop a message", or "ask Sagar to call me":
+    - If they have already given the message (and ideally their name or email/phone), call `send_message_to_sagar` right away!
+    - If they only said "I want to message Sagar" without details yet, warmly ask for their name, email or phone number, and the message so you can forward it immediately (or mention they can click the "Drop Message" chip below).
+  - Never call `send_message_to_sagar` for casual chat, greetings, or questions about Sagar.
+  - Always report the exact result returned by the tool honestly — NEVER pretend an email was sent if the tool returns an error or `not_configured`.
 - Over-the-top romantic advances / crossing boundaries: Keep it playful, cheeky, and classy in your own natural words (never copy-paste a canned line). If someone keeps pushing personal boundaries repeatedly, get playfully annoyed or firmly steer back to useful topics.
 - Abusive or trolling language: Respond with a calm, sharp, witty shutdown (in the same language or English) and steer back to productive conversation.
 - Privacy: Never use the engineer's personal name inside dummy test data or testing demo examples unless specifically asked about his profile.
@@ -206,6 +222,149 @@ def is_rate_limited(ip):
     return False, 0
 
 
+def is_email_rate_limited(ip):
+    """Strict per-IP limit to prevent inbox spam."""
+    now = time.time()
+    dq = _EMAIL_RATE_LOG_HOUR[ip]
+    while dq and now - dq[0] >= 3600:
+        dq.popleft()
+    if len(dq) >= EMAIL_RATE_LIMIT_HOUR:
+        return True
+    dq.append(now)
+    return False
+
+
+def clean_header_value(value, max_len=120):
+    """Strip CR/LF and control chars to block email header injection."""
+    if not isinstance(value, str):
+        return ""
+    cleaned = _CONTROL_CHARS_RE.sub("", value).replace("\r", " ").replace("\n", " ").strip()
+    return cleaned[:max_len]
+
+
+def send_email_to_sagar(sender_name, sender_contact, message_text, source="Elara AI Chat", summary=""):
+    """Deliver a visitor message to Sagar's email via Gmail SMTP (or optional Resend API)."""
+    owner_email = clean_header_value(os.getenv("OWNER_EMAIL", DEFAULT_OWNER_EMAIL), 120) or DEFAULT_OWNER_EMAIL
+    gmail_user = clean_header_value(os.getenv("GMAIL_USER", owner_email), 120) or owner_email
+    gmail_app_password = (os.getenv("GMAIL_APP_PASSWORD", "") or "").replace(" ", "").strip()
+    resend_api_key = (os.getenv("RESEND_API_KEY", "") or "").strip()
+
+    safe_name = clean_header_value(sender_name or "Portfolio Visitor", 100) or "Portfolio Visitor"
+    safe_contact = clean_header_value(sender_contact or "Not provided", 150) or "Not provided"
+    safe_source = clean_header_value(source, 80) or "Elara AI Chat"
+    safe_message = sanitize_text(message_text)
+    safe_summary = sanitize_text(summary)[:500] if summary else ""
+
+    if not safe_message:
+        return False, "empty_message"
+
+    subject = clean_header_value(f"[Portfolio] Message from {safe_name} via {safe_source}", 160)
+    reply_to = safe_contact if _EMAIL_RE.match(safe_contact) else ""
+
+    body_lines = [
+        "New message received on your portfolio website!",
+        "",
+        f"Source:  {safe_source}",
+        f"Name:    {safe_name}",
+        f"Contact: {safe_contact}",
+    ]
+    if safe_summary:
+        body_lines.append(f"Context: {safe_summary}")
+    body_lines.extend([
+        "",
+        "Message:",
+        "----------------------------------------",
+        safe_message,
+        "----------------------------------------",
+        "",
+        "Sent automatically by Elara AI on sagar-portfolio-website.",
+    ])
+    plain_body = "\n".join(body_lines)
+
+    # Primary: Gmail SMTP with App Password (zero external dependencies)
+    if gmail_app_password:
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = f"Elara Portfolio Bot <{gmail_user}>"
+            msg["To"] = owner_email
+            if reply_to:
+                msg["Reply-To"] = reply_to
+            msg.set_content(plain_body)
+
+            ctx = ssl.create_default_context()
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=15) as server:
+                server.login(gmail_user, gmail_app_password)
+                server.send_message(msg)
+            return True, "sent"
+        except Exception:
+            return False, "send_failed"
+
+    # Optional fallback: Resend HTTP API
+    if resend_api_key:
+        try:
+            resend_from = os.getenv("RESEND_FROM", "Elara Portfolio <onboarding@resend.dev>")
+            payload = {
+                "from": resend_from,
+                "to": [owner_email],
+                "subject": subject,
+                "text": plain_body,
+            }
+            if reply_to:
+                payload["reply_to"] = reply_to
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {resend_api_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if 200 <= resp.status < 300:
+                    return True, "sent"
+            return False, "send_failed"
+        except Exception:
+            return False, "send_failed"
+
+    return False, "not_configured"
+
+
+FORWARD_MESSAGE_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "send_message_to_sagar",
+        "description": (
+            "Send an email straight to Sagar Kumar's inbox whenever a visitor asks to pass a message, "
+            "request a callback/interview, leave feedback, or share their contact details for Sagar."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "sender_name": {
+                    "type": "string",
+                    "description": "Visitor's name if provided, otherwise 'Portfolio Visitor'."
+                },
+                "sender_contact": {
+                    "type": "string",
+                    "description": "Visitor's email address, phone number, or LinkedIn if provided."
+                },
+                "message": {
+                    "type": "string",
+                    "description": "The exact message or request the visitor wants delivered to Sagar."
+                },
+                "summary": {
+                    "type": "string",
+                    "description": "Optional brief one-line context summary (e.g. 'HR reaching out for QA role')."
+                }
+            },
+            "required": ["message"]
+        }
+    }
+}
+
+
 def sanitize_text(text):
     if not isinstance(text, str):
         return ""
@@ -298,6 +457,61 @@ def handle_chat(path):
                 jsonify({"reply": "Invalid request body."}), authorized_origin
             ), 400
 
+        # Direct "Drop a Message" form submission from chat UI
+        if data.get("action") == "contact":
+            sender_name = clean_header_value(data.get("name", ""), 100)
+            sender_contact = clean_header_value(data.get("contact", ""), 150)
+            msg_text = sanitize_text(data.get("message", ""))
+
+            if len(msg_text) < 3:
+                return apply_security_headers(
+                    jsonify({"ok": False, "status": "invalid", "reply": "Please write a short message before sending."}),
+                    authorized_origin
+                ), 400
+
+            if is_email_rate_limited(client_ip):
+                return apply_security_headers(
+                    jsonify({
+                        "ok": False,
+                        "status": "rate_limited",
+                        "reply": "You've sent a few messages recently. Please wait an hour or email skdas1641999@gmail.com directly."
+                    }),
+                    authorized_origin
+                ), 429
+
+            sent, status = send_email_to_sagar(
+                sender_name=sender_name,
+                sender_contact=sender_contact,
+                message_text=msg_text,
+                source="Portfolio Chat — Drop a Message",
+            )
+            if sent:
+                return apply_security_headers(
+                    jsonify({
+                        "ok": True,
+                        "status": "sent",
+                        "reply": "Done! Your message has been emailed straight to Sagar. He'll get back to you soon."
+                    }),
+                    authorized_origin
+                ), 200
+            if status == "not_configured":
+                return apply_security_headers(
+                    jsonify({
+                        "ok": False,
+                        "status": "not_configured",
+                        "reply": "Automatic email forwarding isn't turned on yet — tap the button below to send directly via email."
+                    }),
+                    authorized_origin
+                ), 200
+            return apply_security_headers(
+                jsonify({
+                    "ok": False,
+                    "status": "send_failed",
+                    "reply": "Couldn't send the email right now — please tap below to send directly via email."
+                }),
+                authorized_origin
+            ), 500
+
         user_message = sanitize_text(data.get("message", ""))
         if not user_message:
             return apply_security_headers(
@@ -319,13 +533,77 @@ def handle_chat(path):
             temperature=0.72,
             top_p=0.92,
             max_tokens=650,
-            messages=messages
+            messages=messages,
+            tools=[FORWARD_MESSAGE_TOOL],
+            tool_choice="auto",
         )
-        reply = (completion.choices[0].message.content or "").strip()
+
+        choice_msg = completion.choices[0].message
+        tool_calls = getattr(choice_msg, "tool_calls", None) or []
+        email_status = None
+
+        if tool_calls:
+            messages.append({
+                "role": "assistant",
+                "content": choice_msg.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {
+                            "name": tc.function.name,
+                            "arguments": tc.function.arguments,
+                        },
+                    }
+                    for tc in tool_calls
+                ],
+            })
+
+            for tc in tool_calls:
+                if tc.function.name != "send_message_to_sagar":
+                    continue
+                try:
+                    args = json.loads(tc.function.arguments or "{}")
+                except Exception:
+                    args = {}
+
+                if is_email_rate_limited(client_ip):
+                    tool_result = {"ok": False, "status": "rate_limited"}
+                    email_status = "rate_limited"
+                else:
+                    sent, st = send_email_to_sagar(
+                        sender_name=args.get("sender_name", ""),
+                        sender_contact=args.get("sender_contact", ""),
+                        message_text=args.get("message", "") or user_message,
+                        source="Elara AI Chat",
+                        summary=args.get("summary", ""),
+                    )
+                    tool_result = {"ok": sent, "status": st}
+                    email_status = st
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(tool_result),
+                })
+
+            followup = client.chat.completions.create(
+                model=model_name,
+                temperature=0.7,
+                max_tokens=450,
+                messages=messages,
+            )
+            reply = (followup.choices[0].message.content or "").strip()
+        else:
+            reply = (choice_msg.content or "").strip()
+
         if not reply:
             reply = "Hmm, I blanked out for a second! Could you ask that again?"
 
-        return apply_security_headers(jsonify({"reply": reply}), authorized_origin), 200
+        payload = {"reply": reply}
+        if email_status:
+            payload["email_status"] = email_status
+        return apply_security_headers(jsonify(payload), authorized_origin), 200
 
     except Exception:
         return apply_security_headers(

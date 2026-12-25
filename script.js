@@ -1265,6 +1265,9 @@ async function sendMessage() {
         appendMessage(reply, "bot");
         chatHistory.push({ role: "assistant", content: reply });
         saveChatHistory();
+        if (data && data.email_status === "sent") {
+            showToast("Message emailed to Sagar!", "success");
+        }
         speakText(reply);
     } catch (err) {
         if (typing) typing.remove();
@@ -1304,6 +1307,106 @@ if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged
 }
 loadChatState();
 setupVoiceInput();
+
+// =========================================================
+// INLINE "DROP A MESSAGE" FORM INSIDE ELARA CHAT
+// =========================================================
+const chatContactForm = document.getElementById("chat-contact-form");
+const chatContactClose = document.getElementById("chat-contact-close");
+const chatContactName = document.getElementById("chat-contact-name");
+const chatContactInfo = document.getElementById("chat-contact-info");
+const chatContactMsg = document.getElementById("chat-contact-msg");
+const chatContactSubmit = document.getElementById("chat-contact-submit");
+
+function openChatContactForm() {
+    if (!chatContactForm) return;
+    chatContactForm.hidden = false;
+    if (chatContactName) setTimeout(() => chatContactName.focus(), 50);
+}
+
+function closeChatContactForm() {
+    if (!chatContactForm) return;
+    chatContactForm.hidden = true;
+}
+
+function appendMailtoFallback(text, name, contact, message) {
+    if (!chatBox) return;
+    const div = document.createElement("div");
+    div.className = "message bot-message";
+    const p = document.createElement("div");
+    p.textContent = text;
+    const subject = encodeURIComponent(`Portfolio Message from ${name || "Visitor"}`);
+    const body = encodeURIComponent(`Name: ${name}\nContact: ${contact}\n\nMessage:\n${message}`);
+    const a = document.createElement("a");
+    a.className = "chat-mailto-btn";
+    a.href = `mailto:skdas1641999@gmail.com?subject=${subject}&body=${body}`;
+    a.textContent = "Send via Email App";
+    div.appendChild(p);
+    div.appendChild(a);
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+if (chatContactClose) {
+    chatContactClose.addEventListener("click", closeChatContactForm);
+}
+
+if (chatContactForm) {
+    chatContactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = (chatContactName?.value || "").trim();
+        const contact = (chatContactInfo?.value || "").trim();
+        const msg = (chatContactMsg?.value || "").trim();
+
+        if (!msg || msg.length < 3) {
+            showToast("Please enter a short message.", "warning");
+            return;
+        }
+
+        if (chatContactSubmit) {
+            chatContactSubmit.disabled = true;
+            chatContactSubmit.textContent = "Sending...";
+        }
+
+        try {
+            const res = await fetch(CHAT_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "contact", name, contact, message: msg })
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok && data.ok) {
+                appendMessage(`Message sent to Sagar from ${name || "you"} (${contact}).`, "user");
+                appendMessage(data.reply || "Done! Your message has been emailed to Sagar.", "bot");
+                showToast("Message emailed to Sagar!", "success");
+                chatContactForm.reset();
+                closeChatContactForm();
+            } else {
+                appendMailtoFallback(
+                    data.reply || "Couldn't forward automatically — tap below to email Sagar directly.",
+                    name,
+                    contact,
+                    msg
+                );
+                closeChatContactForm();
+            }
+        } catch (err) {
+            appendMailtoFallback(
+                "Server couldn't send right now — tap below to email Sagar directly.",
+                name,
+                contact,
+                msg
+            );
+            closeChatContactForm();
+        } finally {
+            if (chatContactSubmit) {
+                chatContactSubmit.disabled = false;
+                chatContactSubmit.textContent = "Send to Sagar's Email";
+            }
+        }
+    });
+}
 
 // Escape closes open modals, menu, or chat
 document.addEventListener("keydown", (e) => {

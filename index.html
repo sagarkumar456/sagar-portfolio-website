@@ -820,10 +820,23 @@
         </div>
 
         <div class="chat-box" id="chat-box">
-            <div class="message bot-message">Hey! I'm Elara, Sagar's personal AI assistant. Chat in English or Hinglish — ask about Sagar's work or give me any task (writing, test cases, code, ideas, anything). What's up?</div>
+            <div class="message bot-message">Hey! I'm Elara, Sagar's personal AI assistant. Chat in English or Hinglish — ask about Sagar's work, give me any task, or tap "Drop Message" to email Sagar directly.</div>
         </div>
 
+        <!-- Inline Drop a Message Form (sends directly to Sagar's email via /api/chat) -->
+        <form id="chat-contact-form" class="chat-contact-form" hidden>
+            <div class="chat-contact-head">
+                <span>Send a message to Sagar</span>
+                <button type="button" id="chat-contact-close" class="chat-contact-close" aria-label="Cancel message">&times;</button>
+            </div>
+            <input type="text" id="chat-contact-name" class="chat-contact-input" placeholder="Your name" maxlength="100" required>
+            <input type="text" id="chat-contact-info" class="chat-contact-input" placeholder="Email or phone (for reply)" maxlength="150" required>
+            <textarea id="chat-contact-msg" class="chat-contact-input chat-contact-textarea" placeholder="Write your message for Sagar..." rows="2" maxlength="1200" required></textarea>
+            <button type="submit" id="chat-contact-submit" class="btn btn-primary btn-sm" style="width: 100%;">Send to Sagar's Email</button>
+        </form>
+
         <div class="quick-prompts">
+            <button type="button" class="chip-btn chip-btn-primary" onclick="openChatContactForm()">Drop Message</button>
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('What are Sagar\'s skills?')">Skills</button>
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('Tell me about his experience')">Experience</button>
             <button type="button" class="chip-btn" onclick="sendQuickPrompt('Write a professional email to request a QA interview')">Draft Email</button>
